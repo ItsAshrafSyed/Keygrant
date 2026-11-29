@@ -139,6 +139,9 @@ test('fresh dashboard lifecycle, policy enforcement, usage, and responsive state
   await page
     .getByLabel('Name', { exact: true })
     .fill('browser-' + testInfo.project.name);
+  await page
+    .getByLabel('Description', { exact: true })
+    .fill('Browser lifecycle credential');
   const roleTemplate = page.getByLabel('Role template', { exact: true });
   await expect(roleTemplate).toBeVisible();
   await roleTemplate.selectOption('custom');
@@ -162,6 +165,11 @@ test('fresh dashboard lifecycle, policy enforcement, usage, and responsive state
   const created = issuedSchema.parse(await (await createdResponse).json());
   const secretDialog = page.getByRole('dialog');
   await expect(secretDialog).toBeVisible();
+  for (const label of ['Credential', 'Mainnet RPC URL', 'Devnet RPC URL'])
+    await expect(secretDialog.getByLabel(label, { exact: true })).toBeVisible();
+  await expect(
+    secretDialog.getByLabel('Credential', { exact: true }),
+  ).toHaveValue(created.secret);
   const secret = await secretDialog
     .getByLabel('Credential', { exact: true })
     .inputValue();
@@ -171,6 +179,9 @@ test('fresh dashboard lifecycle, policy enforcement, usage, and responsive state
       .getByLabel('Mainnet RPC URL', { exact: true })
       .inputValue(),
   ).toContain('/?api-key=' + secret);
+  await expect(
+    secretDialog.getByLabel('Devnet RPC URL', { exact: true }),
+  ).toHaveValue(`${testInfo.project.use.baseURL}/devnet?api-key=${secret}`);
   await secretDialog
     .getByRole('button', { name: 'I saved it · close', exact: true })
     .click();
@@ -207,6 +218,9 @@ test('fresh dashboard lifecycle, policy enforcement, usage, and responsive state
     page.getByRole('button', { name: 'Edit', exact: true }),
   ).toBeEnabled();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(page.getByLabel('Description', { exact: true })).toHaveValue(
+    'Browser lifecycle credential',
+  );
   await page.getByLabel('Requests per second', { exact: true }).fill('10');
   await page
     .getByLabel('Daily estimated credit budget', { exact: true })

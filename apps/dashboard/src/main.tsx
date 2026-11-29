@@ -708,6 +708,7 @@ function App() {
             <label key={label}>
               {label}
               <textarea
+                aria-label={label}
                 readOnly
                 value={value}
                 rows={2}

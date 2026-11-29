@@ -87,6 +87,7 @@ export function PolicyForm({
         <label className="wide">
           Description
           <textarea
+            aria-label="Description"
             name="description"
             maxLength={500}
             defaultValue={initial?.description}

@@ -83,3 +83,11 @@ assert visibility and the selected custom value. CI uploads browser failure
 screenshots and error context as `browser-failure-evidence`. Type checking, lint,
 four dashboard tests and the dashboard build pass locally; desktop/mobile browser
 execution must still be confirmed on the unrestricted CI runner.
+
+The issued credential dialog had the same problem: textarea value text became
+part of the implicit label. All three credential/URL fields and the prefilled
+description now have explicit labels. Browser assertions cover all issued labels
+and the persisted description when editing. The remaining exact label lookups
+were audited; they target inputs or the already corrected select. Four dashboard
+tests, full TypeScript, lint and dashboard build pass; browser execution still
+requires an unrestricted localhost runtime.
