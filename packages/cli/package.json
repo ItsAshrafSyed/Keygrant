@@ -1,0 +1,36 @@
+{
+  "name": "rpc-scope",
+  "version": "0.1.0",
+  "description": "Manage your self-hosted RPC Scope Helius gateway",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "rpc-scope": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "template",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "node ../../scripts/check-release.mjs && node build.mjs"
+  },
+  "dependencies": {
+    "wrangler": "4.95.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "zod": "3.25.76"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ItsAshrafSyed/rpc-scope.git"
+  }
+}

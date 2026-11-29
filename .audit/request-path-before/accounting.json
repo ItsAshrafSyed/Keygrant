@@ -1,0 +1,141 @@
+{
+  "scope": "Real Node SQLite ledger with one healthy single-call getBalance request; previous rolling-rate rows expired. Excludes Cloudflare index billing, alarms, D1, and network latency.",
+  "admission": {
+    "statements": 24,
+    "logicalRowsWritten": 15,
+    "rateCategoryReads": 3
+  },
+  "settlement": {
+    "statements": 5,
+    "logicalRowsWritten": 3,
+    "rateCategoryReads": 0
+  },
+  "total": {
+    "statements": 29,
+    "logicalRowsWritten": 18,
+    "rateCategoryReads": 3
+  },
+  "requestPath": {
+    "durableObjectRpcCalls": 2,
+    "upstreamFetches": 1,
+    "synchronousD1Calls": 0
+  },
+  "statements": [
+    {
+      "query": "SELECT COUNT(*) AS n FROM outbox",
+      "logicalWrites": 0
+    },
+    {
+      "query": "SELECT data FROM credentials WHERE hash=?",
+      "logicalWrites": 0
+    },
+    {
+      "query": "SELECT data FROM settings WHERE id=1",
+      "logicalWrites": 0
+    },
+    {
+      "query": "SELECT credits FROM counters WHERE scope=? AND period=?",
+      "logicalWrites": 0
+    },
+    {
+      "query": "SELECT credits FROM counters WHERE scope=? AND period=?",
+      "logicalWrites": 0
+    },
+    {
+      "query": "SELECT credits FROM counters WHERE scope=? AND period=?",
+      "logicalWrites": 0
+    },
+    {
+      "query": "SELECT credits FROM counters WHERE scope=? AND period=?",
+      "logicalWrites": 0
+    },
+    {
+      "query": "DELETE FROM rates WHERE at<=?",
+      "logicalWrites": 3
+    },
+    {
+      "query": "SELECT COALESCE(SUM(count),0) AS n FROM rates WHERE scope=?",
+      "logicalWrites": 0
+    },
+    {
+      "query": "SELECT COALESCE(SUM(count),0) AS n FROM rates WHERE scope=?",
+      "logicalWrites": 0
+    },
+    {
+      "query": "SELECT COALESCE(SUM(count),0) AS n FROM rates WHERE scope=?",
+      "logicalWrites": 0
+    },
+    {
+      "query": "INSERT INTO rates VALUES(?,?,?)",
+      "logicalWrites": 1
+    },
+    {
+      "query": "INSERT INTO rates VALUES(?,?,?)",
+      "logicalWrites": 1
+    },
+    {
+      "query": "INSERT INTO rates VALUES(?,?,?)",
+      "logicalWrites": 1
+    },
+    {
+      "query": "INSERT INTO counters VALUES(?,?,?) ON CONFLICT(scope,period) DO UPDATE SET credits=credits+excluded.credits",
+      "logicalWrites": 1
+    },
+    {
+      "query": "INSERT INTO counters VALUES(?,?,?) ON CONFLICT(scope,period) DO UPDATE SET credits=credits+excluded.credits",
+      "logicalWrites": 1
+    },
+    {
+      "query": "INSERT INTO counters VALUES(?,?,?) ON CONFLICT(scope,period) DO UPDATE SET credits=credits+excluded.credits",
+      "logicalWrites": 1
+    },
+    {
+      "query": "INSERT INTO counters VALUES(?,?,?) ON CONFLICT(scope,period) DO UPDATE SET credits=credits+excluded.credits",
+      "logicalWrites": 1
+    },
+    {
+      "query": "INSERT INTO reservations VALUES(?,?,?)",
+      "logicalWrites": 1
+    },
+    {
+      "query": "UPDATE credentials SET data=? WHERE id=?",
+      "logicalWrites": 1
+    },
+    {
+      "query": "INSERT INTO outbox VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",
+      "logicalWrites": 1
+    },
+    {
+      "query": "INSERT INTO usage VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(day,keyId,method,reason) DO UPDATE SET requests=requests+excluded.requests,credits=credits+excluded.credits,success=success+excluded.success,failed=failed+excluded.failed,blocked=blocked+excluded.blocked,gatewayMs=gatewayMs+excluded.gatewayMs,upstreamMs=upstreamMs+excluded.upstreamMs",
+      "logicalWrites": 1
+    },
+    {
+      "query": "SELECT * FROM usage WHERE day=? AND keyId=? AND method=? AND reason=?",
+      "logicalWrites": 0
+    },
+    {
+      "query": "INSERT INTO outbox VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",
+      "logicalWrites": 1
+    },
+    {
+      "query": "SELECT data FROM reservations WHERE id=?",
+      "logicalWrites": 0
+    },
+    {
+      "query": "INSERT INTO usage VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(day,keyId,method,reason) DO UPDATE SET requests=requests+excluded.requests,credits=credits+excluded.credits,success=success+excluded.success,failed=failed+excluded.failed,blocked=blocked+excluded.blocked,gatewayMs=gatewayMs+excluded.gatewayMs,upstreamMs=upstreamMs+excluded.upstreamMs",
+      "logicalWrites": 1
+    },
+    {
+      "query": "SELECT * FROM usage WHERE day=? AND keyId=? AND method=? AND reason=?",
+      "logicalWrites": 0
+    },
+    {
+      "query": "INSERT INTO outbox VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",
+      "logicalWrites": 1
+    },
+    {
+      "query": "DELETE FROM reservations WHERE id=?",
+      "logicalWrites": 1
+    }
+  ]
+}

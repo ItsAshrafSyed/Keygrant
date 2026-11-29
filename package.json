@@ -1,0 +1,60 @@
+{
+  "name": "rpc-scope-workspace",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm --filter @rpc-scope/dashboard build && pnpm --filter rpc-scope build && pnpm --filter @rpc-scope/mcp build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "dev": "pnpm --filter @rpc-scope/dashboard build && wrangler dev",
+    "deploy": "pnpm build && wrangler deploy",
+    "benchmark": "node scripts/benchmark.mjs",
+    "test:runtime": "vitest run --config vitest.runtime.config.ts",
+    "test:dashboard": "pnpm --filter @rpc-scope/dashboard test",
+    "test:mcp": "node packages/mcp/test-protocol.mjs",
+    "test:cli": "node packages/cli/test-packaged.mjs",
+    "test:release": "node scripts/check-release.mjs",
+    "typecheck:gateway": "tsc --noEmit -p tsconfig.gateway.json",
+    "types": "wrangler types worker-configuration.d.ts --include-runtime false",
+    "test:browser": "playwright test",
+    "test:journey": "node packages/mcp/test-journey.mjs",
+    "benchmark:local": "node scripts/benchmark-local.mjs",
+    "verify:clean": "node scripts/verify-clean.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20251128.0",
+    "@types/node": "25.0.3",
+    "@types/react": "19.1.17",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.7",
+    "vite": "7.3.3",
+    "wrangler": "4.95.0",
+    "miniflare": "4.20260526.0",
+    "prettier": "3.7.3",
+    "eslint": "9.39.1",
+    "typescript-eslint": "8.48.0",
+    "esbuild": "0.28.1",
+    "@playwright/test": "1.65.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ItsAshrafSyed/rpc-scope.git"
+  },
+  "cloudflare": {
+    "bindings": {
+      "HELIUS_API_KEY": {
+        "description": "Your existing Helius project API key. Stored as an encrypted Worker Secret."
+      },
+      "ADMIN_TOKEN": {
+        "description": "Generate an administrator token locally with openssl rand -hex 32. Keep it in your password manager."
+      }
+    }
+  }
+}

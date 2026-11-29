@@ -1,0 +1,441 @@
+import { z } from 'zod';
+import {
+  authorize,
+  METHODS,
+  periods,
+  PRICING_VERSION,
+  reconciledCost,
+  type RpcCall,
+  credentialSchema,
+  DEFAULT_SETTINGS,
+  policySchema,
+  settingsSchema,
+  ScopeError,
+  type Credential,
+  type Policy,
+  type Settings,
+} from '../../../packages/core/src/index';
+
+export interface Sql {
+  exec(
+    query: string,
+    ...bindings: (string | number | null)[]
+  ): Iterable<Record<string, unknown>>;
+}
+export class ScopeStore {
+  constructor(
+    public sql: Sql,
+    public atomic: <T>(fn: () => T) => T,
+  ) {
+    sql.exec(`CREATE TABLE IF NOT EXISTS credentials(id TEXT PRIMARY KEY, hash TEXT UNIQUE NOT NULL, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY, at TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, kind TEXT NOT NULL, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS counters(scope TEXT NOT NULL, period TEXT NOT NULL, credits INTEGER NOT NULL, PRIMARY KEY(scope,period));
+      CREATE TABLE IF NOT EXISTS rates(scope TEXT NOT NULL, at INTEGER NOT NULL, count INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS rates_scope_at ON rates(scope,at);
+      CREATE TABLE IF NOT EXISTS reservations(id TEXT PRIMARY KEY, at INTEGER NOT NULL, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS usage(day TEXT NOT NULL, keyId TEXT NOT NULL, method TEXT NOT NULL, reason TEXT NOT NULL, requests INTEGER NOT NULL DEFAULT 0, credits INTEGER NOT NULL DEFAULT 0, success INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, blocked INTEGER NOT NULL DEFAULT 0, gatewayMs REAL NOT NULL DEFAULT 0, upstreamMs REAL NOT NULL DEFAULT 0, PRIMARY KEY(day,keyId,method,reason));`);
+    sql.exec(
+      'INSERT OR IGNORE INTO settings VALUES(1,?)',
+      JSON.stringify(DEFAULT_SETTINGS),
+    );
+  }
+  one(
+    query: string,
+    ...values: (string | number | null)[]
+  ): Record<string, unknown> | undefined {
+    return Array.from(this.sql.exec(query, ...values))[0];
+  }
+  settings(): Settings {
+    return settingsSchema.parse(
+      JSON.parse(
+        String(this.one('SELECT data FROM settings WHERE id=1')?.data),
+      ),
+    );
+  }
+  list(): Credential[] {
+    return Array.from(
+      this.sql.exec('SELECT data FROM credentials ORDER BY id'),
+    ).map((r) => credentialSchema.parse(JSON.parse(String(r.data))));
+  }
+  key(id: string): Credential {
+    const r = this.one('SELECT data FROM credentials WHERE id=?', id);
+    if (!r) throw new ScopeError('key_not_found', 404);
+    return credentialSchema.parse(JSON.parse(String(r.data)));
+  }
+  queue(kind: string, data: unknown, id: string = crypto.randomUUID()) {
+    this.sql.exec(
+      'INSERT INTO outbox VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data',
+      id,
+      kind,
+      JSON.stringify(data),
+    );
+  }
+  record(action: string, target: string) {
+    const event = {
+      id: crypto.randomUUID(),
+      at: new Date().toISOString(),
+      action,
+      target,
+    };
+    this.sql.exec(
+      'INSERT INTO audit VALUES(?,?,?,?)',
+      event.id,
+      event.at,
+      action,
+      target,
+    );
+    this.queue('audit', event);
+  }
+  save(key: Credential, hash: string) {
+    this.sql.exec(
+      'INSERT INTO credentials VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET hash=excluded.hash,data=excluded.data',
+      key.id,
+      hash,
+      JSON.stringify(key),
+    );
+    this.queue('credential', { ...key, hash }, 'credential:' + key.id);
+  }
+  create(policy: Policy, hash: string): Credential {
+    return this.atomic(() => {
+      // shortcut: at most 500 retained credentials; add paginated storage before larger deployments.
+      if (this.list().length >= 500) throw new ScopeError('key_limit', 409);
+      const key: Credential = {
+        id: crypto.randomUUID(),
+        policy: policySchema.parse(policy),
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        lastUsedAt: null,
+      };
+      this.save(key, hash);
+      this.record('credential.create', key.id);
+      return key;
+    });
+  }
+  update(id: string, policy: Policy): Credential {
+    return this.atomic(() => {
+      const key = this.key(id);
+      key.policy = policySchema.parse(policy);
+      this.save(key, this.hashFor(id));
+      this.record('credential.update', id);
+      return key;
+    });
+  }
+  hashFor(id: string): string {
+    const r = this.one('SELECT hash FROM credentials WHERE id=?', id);
+    if (!r) throw new ScopeError('key_not_found', 404);
+    return String(r.hash);
+  }
+  rotate(id: string, hash: string): Credential {
+    return this.atomic(() => {
+      const key = this.key(id);
+      if (key.status !== 'active') throw new ScopeError('key_revoked', 409);
+      this.save(key, hash);
+      this.record('credential.rotate', id);
+      return key;
+    });
+  }
+  revoke(id: string): Credential {
+    return this.atomic(() => {
+      const key = this.key(id);
+      key.status = 'revoked';
+      this.save(key, this.hashFor(id));
+      this.record('credential.revoke', id);
+      return key;
+    });
+  }
+  configure(settings: Settings): Settings {
+    return this.atomic(() => {
+      const parsed = settingsSchema.parse(settings);
+      this.sql.exec(
+        'UPDATE settings SET data=? WHERE id=1',
+        JSON.stringify(parsed),
+      );
+      this.queue('settings', parsed, 'settings');
+      this.record('settings.update', 'deployment');
+      return parsed;
+    });
+  }
+  authenticate(hash: string, now = Date.now()): Credential {
+    const r = this.one('SELECT data FROM credentials WHERE hash=?', hash);
+    if (!r) throw new ScopeError('invalid_credential', 401);
+    const key = credentialSchema.parse(JSON.parse(String(r.data)));
+    if (key.status !== 'active') throw new ScopeError('key_revoked', 401);
+    if (key.policy.expiresAt && Date.parse(key.policy.expiresAt) <= now)
+      throw new ScopeError('key_expired', 401);
+    return key;
+  }
+  audits(): unknown[] {
+    return Array.from(
+      this.sql.exec('SELECT * FROM audit ORDER BY at DESC LIMIT 200'),
+    );
+  }
+
+  private used(scope: string, period: string): number {
+    return Number(
+      this.one(
+        'SELECT credits FROM counters WHERE scope=? AND period=?',
+        scope,
+        period,
+      )?.credits ?? 0,
+    );
+  }
+  private charge(scope: string, period: string, credits: number) {
+    this.sql.exec(
+      'INSERT INTO counters VALUES(?,?,?) ON CONFLICT(scope,period) DO UPDATE SET credits=credits+excluded.credits',
+      scope,
+      period,
+      credits,
+    );
+  }
+  private usageDelta(
+    keyId: string,
+    method: string,
+    reason: string,
+    day: string,
+    values: {
+      requests?: number;
+      credits?: number;
+      success?: number;
+      failed?: number;
+      blocked?: number;
+      gatewayMs?: number;
+      upstreamMs?: number;
+    },
+  ) {
+    this.sql.exec(
+      `INSERT INTO usage VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(day,keyId,method,reason) DO UPDATE SET requests=requests+excluded.requests,credits=credits+excluded.credits,success=success+excluded.success,failed=failed+excluded.failed,blocked=blocked+excluded.blocked,gatewayMs=gatewayMs+excluded.gatewayMs,upstreamMs=upstreamMs+excluded.upstreamMs`,
+      day,
+      keyId,
+      method,
+      reason,
+      values.requests ?? 0,
+      values.credits ?? 0,
+      values.success ?? 0,
+      values.failed ?? 0,
+      values.blocked ?? 0,
+      values.gatewayMs ?? 0,
+      values.upstreamMs ?? 0,
+    );
+    const row = this.one(
+      'SELECT * FROM usage WHERE day=? AND keyId=? AND method=? AND reason=?',
+      day,
+      keyId,
+      method,
+      reason,
+    );
+    this.queue(
+      'usage',
+      { ...row, pricingVersion: PRICING_VERSION },
+      'usage:' + JSON.stringify([day, keyId, method, reason]),
+    );
+  }
+  block(reason: string, keyId = '', calls: RpcCall[] = [], now = Date.now()) {
+    const day = new Date(now).toISOString().slice(0, 10);
+    const methods = calls.length
+      ? calls.map((c) =>
+          Object.hasOwn(METHODS, c.method) ? c.method : 'unknown',
+        )
+      : ['unknown'];
+    this.atomic(() => {
+      for (const method of methods)
+        this.usageDelta(keyId, method, reason, day, {
+          requests: 1,
+          blocked: 1,
+        });
+    });
+  }
+  admit(
+    hash: string,
+    calls: RpcCall[],
+    now = Date.now(),
+  ): { id: string; keyId: string; estimatedCredits: number } {
+    let keyId = '';
+    try {
+      return this.atomic(() => {
+        if (Number(this.one('SELECT COUNT(*) AS n FROM outbox')?.n) > 10000)
+          throw new ScopeError('analytics_unavailable', 503);
+        const key = this.authenticate(hash, now);
+        keyId = key.id;
+        const costs = authorize(calls, key.policy);
+        const settings = this.settings();
+        const p = periods(now, settings.billingDay);
+        const total = costs.reduce((a, b) => a + b, 0);
+        for (const [scope, period, limit] of [
+          ['global', 'day:' + p.day, settings.dailyCredits],
+          ['global', 'month:' + p.month, settings.monthlyCredits],
+          [key.id, 'day:' + p.day, key.policy.dailyCredits],
+          [key.id, 'month:' + p.month, key.policy.monthlyCredits],
+        ] as const) {
+          if (limit !== null && this.used(scope, period) + total > limit)
+            throw new ScopeError('credit_budget_exceeded', 429, -32005);
+        }
+        const categories = { rpc: 0, das: 0, send: 0, program: 0 };
+        for (const call of calls) {
+          const category = METHODS[call.method].category;
+          if (category !== 'das') categories.rpc++;
+          if (category !== 'rpc') categories[category]++;
+        }
+        const rates: [string, number, number][] = [
+          ['global', calls.length, settings.rps],
+          [key.id, calls.length, key.policy.rps],
+          ['rpc', categories.rpc, settings.rpcRps],
+          ['das', categories.das, settings.dasRps],
+          ['send', categories.send, settings.sendRps],
+          ['program', categories.program, settings.programRps],
+        ];
+        this.sql.exec('DELETE FROM rates WHERE at<=?', now - 1000);
+        for (const [scope, count, limit] of rates) {
+          if (count === 0) continue;
+          const used = Number(
+            this.one(
+              'SELECT COALESCE(SUM(count),0) AS n FROM rates WHERE scope=?',
+              scope,
+            )?.n,
+          );
+          if (used + count > limit)
+            throw new ScopeError('rate_limit_exceeded', 429, -32005);
+        }
+        for (const [scope, count] of rates)
+          if (count)
+            this.sql.exec('INSERT INTO rates VALUES(?,?,?)', scope, now, count);
+        for (const scope of ['global', key.id]) {
+          this.charge(scope, 'day:' + p.day, total);
+          this.charge(scope, 'month:' + p.month, total);
+        }
+        const id = crypto.randomUUID();
+        const reservation = {
+          keyId: key.id,
+          periods: p,
+          costs,
+          methods: calls.map((c) => c.method),
+        };
+        this.sql.exec(
+          'INSERT INTO reservations VALUES(?,?,?)',
+          id,
+          now,
+          JSON.stringify(reservation),
+        );
+        key.lastUsedAt = new Date(now).toISOString();
+        this.sql.exec(
+          'UPDATE credentials SET data=? WHERE id=?',
+          JSON.stringify(key),
+          key.id,
+        );
+        this.queue('credential', { ...key, hash }, 'credential:' + key.id);
+        calls.forEach((call, i) =>
+          this.usageDelta(key.id, call.method, 'admitted', p.day, {
+            requests: 1,
+            credits: costs[i],
+          }),
+        );
+        return { id, keyId: key.id, estimatedCredits: total };
+      });
+    } catch (e) {
+      if (e instanceof ScopeError) this.block(e.reason, keyId, calls, now);
+      throw e;
+    }
+  }
+  settle(
+    id: string,
+    calls: RpcCall[],
+    response: unknown,
+    gatewayMs: number,
+    upstreamMs: number,
+    transportOk: boolean,
+  ) {
+    this.atomic(() => {
+      const row = this.one('SELECT data FROM reservations WHERE id=?', id);
+      if (!row) return;
+      const r = z
+        .object({
+          keyId: z.string(),
+          periods: z.object({ day: z.string(), month: z.string() }),
+          costs: z.array(z.number()),
+          methods: z.array(z.string()),
+        })
+        .parse(JSON.parse(String(row.data)));
+      const replies = Array.isArray(response) ? response : [response];
+      for (let i = 0; i < r.costs.length; i++) {
+        const call = calls[i];
+        const reply =
+          call?.id === undefined
+            ? undefined
+            : replies.find(
+                (v) =>
+                  v && typeof v === 'object' && 'id' in v && v.id === call.id,
+              );
+        const valid =
+          transportOk &&
+          reply &&
+          typeof reply === 'object' &&
+          'jsonrpc' in reply &&
+          reply.jsonrpc === '2.0';
+        const failed =
+          call?.id === undefined ? !transportOk : !valid || 'error' in reply;
+        const actual =
+          valid && call ? reconciledCost(call, r.costs[i], reply) : r.costs[i];
+        const refund = r.costs[i] - actual;
+        if (refund > 0)
+          for (const scope of ['global', r.keyId]) {
+            this.charge(scope, 'day:' + r.periods.day, -refund);
+            this.charge(scope, 'month:' + r.periods.month, -refund);
+          }
+        this.usageDelta(r.keyId, r.methods[i], 'admitted', r.periods.day, {
+          credits: -refund,
+          success: failed ? 0 : 1,
+          failed: failed ? 1 : 0,
+          gatewayMs: gatewayMs / r.costs.length,
+          upstreamMs: upstreamMs / r.costs.length,
+        });
+      }
+      this.sql.exec('DELETE FROM reservations WHERE id=?', id);
+    });
+  }
+  usage(keyId?: string) {
+    if (keyId) this.key(keyId);
+    const settings = this.settings();
+    const p = periods(Date.now(), settings.billingDay);
+    const scope = keyId ?? 'global';
+    const policy = keyId ? this.key(keyId).policy : settings;
+    const dailyUsed = this.used(scope, 'day:' + p.day),
+      monthlyUsed = this.used(scope, 'month:' + p.month);
+    const totals = this.one(
+      'SELECT COALESCE(SUM(requests),0) AS requests,COALESCE(SUM(credits),0) AS estimatedCredits,COALESCE(SUM(success),0) AS success,COALESCE(SUM(failed),0) AS failed,COALESCE(SUM(blocked),0) AS blocked,COALESCE(SUM(gatewayMs),0) AS gatewayMs,COALESCE(SUM(upstreamMs),0) AS upstreamMs FROM usage' +
+        (keyId ? ' WHERE keyId=?' : ''),
+      ...(keyId ? [keyId] : []),
+    );
+    const breakdown = Array.from(
+      this.sql.exec(
+        'SELECT * FROM usage' +
+          (keyId ? ' WHERE keyId=?' : '') +
+          ' ORDER BY day DESC LIMIT 2000',
+        ...(keyId ? [keyId] : []),
+      ),
+    );
+    return {
+      pricingVersion: PRICING_VERSION,
+      periods: p,
+      dailyUsed,
+      monthlyUsed,
+      dailyBudget: policy.dailyCredits,
+      monthlyBudget: policy.monthlyCredits,
+      dailyRemaining:
+        policy.dailyCredits === null
+          ? null
+          : Math.max(0, policy.dailyCredits - dailyUsed),
+      monthlyRemaining:
+        policy.monthlyCredits === null
+          ? null
+          : Math.max(0, policy.monthlyCredits - monthlyUsed),
+      activeCredentials: this.list().filter(
+        (k) =>
+          k.status === 'active' &&
+          (!k.policy.expiresAt || Date.parse(k.policy.expiresAt) > Date.now()),
+      ).length,
+      totals,
+      breakdown,
+    };
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@rpc-scope/gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@rpc-scope/core": "workspace:*",
+    "hono": "4.12.25",
+    "zod": "3.25.76"
+  }
+}

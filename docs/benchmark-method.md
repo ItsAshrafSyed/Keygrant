@@ -1,0 +1,80 @@
+# Measure gateway overhead with a mocked upstream
+
+Run from the repository root after installing the pinned workspace dependencies:
+
+```sh
+node scripts/benchmark-local.mjs --count 500 > artifacts/benchmark-local.json
+```
+
+This command runs Miniflare/workerd locally. It never uses a real Helius key,
+contacts a public RPC endpoint, or deploys a Worker. The gateway code is bundled
+from the actual source, including Hono, the actual SQLite Durable Object, quotas,
+management authentication, response validation, and settlement. The mock upstream
+is supplied by Miniflare's outbound service binding.
+
+## What is timed
+
+The benchmark compares two paths in the same local runtime:
+
+- The actual public gateway HTTP path calls admission, the mocked upstream, and
+  settlement before returning a validated JSON-RPC result.
+- A test-only Worker path calls the identical mocked upstream directly. This
+  excludes the gateway and coordinator but retains the local Worker dispatch and
+  mock-service bridge.
+
+Neither test-only route nor the test-only alarm method exists in the production
+entry point or deployment bundle. The test harness checks that actual outbound
+hosts are fixed Helius mainnet/devnet hosts and that the gateway injects the
+configured dummy provider secret. It records origin/path only, never query keys.
+
+The script warms up with 20 successful calls. It then alternates the ordering of
+gateway and direct-baseline samples for five runs at each concurrency of 1, 10,
+and 50. It measures 100–1,000 completed getHealth calls per run. The default is 500. Before each side it waits outside the timed region for a rolling rate window
+to drain. Thus each timed run fits within the configured 1,000 RPS allowance;
+rejection speed is never reported as successful throughput.
+
+The report gives p50, p95, p99, successful throughput, run ranges, and paired
+percentile differences against the baseline. Quantiles use the nearest-rank
+method. All successful response IDs and results are checked. Every sample must
+produce exactly one mocked upstream invocation per requested call, no errors,
+and no rate/budget rejections. Any violation exits nonzero instead of producing a
+passing result. The script reports machine architecture, CPU count, and load.
+
+## Correctness under contention
+
+After the latency runs, the script sends concurrent bursts through one actual
+coordinator. A credential with seven credits must admit exactly seven calls.
+Two independent credentials then share a deployment budget of seventeen remaining
+credits; exactly seventeen total calls may reach the mock. Budget counters and
+forward counts must agree. Rejected requests must return correlated JSON-RPC IDs
+and the quota error code. These trials are correctness checks, not latency samples.
+
+Concurrency scaling on one coordinator exposes end-to-end contention effects, but
+it does not directly measure internal queue time. Host scheduling, Node/workerd
+bridging, and the load generator are included. Results do not establish Cloudflare
+production capacity or Worker CPU time. A negative paired percentile difference
+can be sampling noise and does not establish negative processing overhead.
+
+Before asserting a capacity limit or changing architecture, profile separately
+from the reported runs and identify whether the coordinator, SQL, bridge, or load
+generator limits throughput. Compare timings across at least five runs. Do not
+claim a speedup when the run-to-run variation covers the difference.
+
+## Current execution result
+
+The command was attempted in the restricted build environment with `--count 100`.
+It exited nonzero and reported:
+
+```json
+{
+  "status": "blocked",
+  "reason": "Local Cloudflare runtime cannot start: localhost listener EPERM. No runtime checks were executed.",
+  "runs": [],
+  "summary": [],
+  "quotaChecks": []
+}
+```
+
+No overhead percentile, throughput, contention, or production performance number
+is available from that run. The explicit listener probe prevents the runtime
+suite from hanging or presenting unexecuted checks as passes.

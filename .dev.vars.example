@@ -1,0 +1,3 @@
+# Example names only. Set actual values locally or as Cloudflare Worker Secrets.
+HELIUS_API_KEY=
+ADMIN_TOKEN=

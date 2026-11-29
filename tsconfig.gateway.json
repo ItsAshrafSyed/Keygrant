@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "worker-configuration.d.ts",
+    "apps/gateway/**/*.ts",
+    "packages/core/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": ["tests/browser"]
+}

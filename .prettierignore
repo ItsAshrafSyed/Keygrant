@@ -1,0 +1,8 @@
+node_modules
+**/node_modules
+**/dist
+**/template
+.wrangler
+pnpm-lock.yaml
+.audit/decisions.tsv
+worker-configuration.d.ts
