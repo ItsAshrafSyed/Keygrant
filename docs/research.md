@@ -14,8 +14,8 @@ credential registry, credit ledger, or authenticated management API.
 RPC Scope adapts that HTTP path. The upstream query concatenation and arbitrary
 REST paths cannot be reused with scoped credentials. The gateway replaces them
 with fixed network destinations and an allowlist. WebSockets are intentionally
-rejected. The MIT attribution is in THIRD_PARTY_NOTICES.md; exact upstream license
-retrieval remains a release gate.
+rejected. MIT attribution is in THIRD_PARTY_NOTICES.md, and the upstream notice
+is included in licenses/helius-rpc-proxy.LICENSE.
 
 ## Credits and provider limits
 

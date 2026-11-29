@@ -4,11 +4,11 @@ One Helius subscription. Multiple scoped credentials. Control access and estimat
 
 RPC Scope extends [Helius's official RPC proxy](https://github.com/helius-labs/helius-rpc-proxy) with individually revocable credentials, method permissions, daily and monthly budgets, rate limits, and administration. Developers and agents use ordinary Solana RPC URLs. Your upstream Helius key stays in Worker Secrets.
 
-This repository contains a V1 implementation under validation. It has not been deployed or published to npm during this build. See [verification status](docs/verification.md) for current release blockers, including the exact upstream license notice and restricted-environment runtime checks.
+RPC Scope V1 is available for self-hosted deployment from source. CI has been reported passing, and initial live staging checks have confirmed an authorized RPC request, method rejection, and usage accounting. See [verification status](docs/verification.md) for the evidence and remaining validation checklist.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2FItsAshrafSyed%2Frpc-scope)
 
-The button uses this public repository after it is published. Cloudflare creates the resources in your account. Supply `HELIUS_API_KEY` and a locally generated random `ADMIN_TOKEN` as secrets. No RPC Scope account, external control plane, or vendor-operated infrastructure is involved.
+The button deploys this repository into your Cloudflare account. Supply `HELIUS_API_KEY` and a locally generated random `ADMIN_TOKEN` as secrets. No RPC Scope account, external control plane, or vendor-operated infrastructure is involved.
 
 ## What is included
 

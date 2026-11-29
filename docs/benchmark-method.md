@@ -60,7 +60,7 @@ from the reported runs and identify whether the coordinator, SQL, bridge, or loa
 generator limits throughput. Compare timings across at least five runs. Do not
 claim a speedup when the run-to-run variation covers the difference.
 
-## Current execution result
+## Recorded local execution attempt
 
 The command was attempted in the restricted build environment with `--count 100`.
 It exited nonzero and reported:
@@ -76,7 +76,8 @@ It exited nonzero and reported:
 ```
 
 No overhead percentile, throughput, contention, or production performance number
-is available from that run. The explicit listener probe prevents the runtime
+is available from that local run. The operator later reported the CI smoke check
+passing; retained results for the full RPS matrix are still pending. The explicit listener probe prevents the runtime
 suite from hanging or presenting unexecuted checks as passes.
 
 ## Requested fixed-rate matrix

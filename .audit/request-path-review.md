@@ -1,5 +1,7 @@
 # RPC Scope request-path optimization review
 
+Historical source review from 2026-11-29. See [current verification status](../docs/verification.md) for later CI and staging results.
+
 Independent read-only review of the optimization against `.audit/request-path-before/store.ts.txt`
 and `.audit/request-path-before/coordinator.ts.txt`. The reviewer did not author the
 implementation. Source, quota, cache, projection, and migration paths were read;

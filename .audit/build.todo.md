@@ -11,10 +11,10 @@
 - [x] CI configured: formatting, lint, types, tests, build, package checks, benchmarks.
 - [ ] Phase E Verify and hand back: real runtime integration, client flows, security review, remaining limitations.
 - [x] Independent security re-review completed in release validation; all three reproduced findings fixed and independently rechecked.
-- [ ] Production deploy: skip: user explicitly prohibited without authorization.
-- [ ] npm/GitHub publication: skip: repository URL supplied; publication authorization not supplied.
-
-- [ ] Obtain exact upstream MIT notice and initial dependency lockfile.
-- [ ] Run official MCP SDK protocol test after dependency installation.
-- [ ] Run Miniflare and D1 alarm tests outside localhost-restricted sandbox.
-- [ ] Run browser interactions and explicitly authorized staging benchmarks.
+- [x] Include the exact upstream MIT notice and genuine dependency lockfile.
+- [x] Run official MCP SDK protocol and write-authorization tests locally.
+- [x] Receive operator confirmation of green CI, including runtime and browser checks.
+- [x] Receive operator evidence of deployment, live authentication, method denial and usage accounting.
+- [ ] Complete remaining live and performance validation in docs/verification.md.
+- [ ] Production rollout: not requested; current operator deployment is used for staging tests.
+- [ ] npm publication: optional and not requested. The operator has published the source repository.

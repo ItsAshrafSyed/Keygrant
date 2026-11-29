@@ -1,21 +1,44 @@
 # Verification status
 
-The current evidence and explicit release verdict are in
-[the V1 release-readiness report](release-readiness.md).
+Updated 2026-11-30. RPC Scope V1 is deployed to an operator's Cloudflare account
+for staging validation. npm packages have not been published.
 
-- 66 ordinary tests and 4 dashboard tests pass.
-- Full root TypeScript checking, lint, formatting, builds, extracted CLI package
-  initialization, and Worker dry-run packaging pass.
-- Independent security review verified fixes for all three reproduced findings.
-- Official MCP SDK stdio protocol and write-authorization tests now pass.
-- Actual Cloudflare runtime, browser, clean-checkout reproducibility, and performance
-  remain blocked by local execution restrictions or missing release inputs.
-- The exact upstream license is still missing. The genuine lockfile is now included;
-  a clean frozen installation remains unverified.
+## Confirmed evidence
 
-The historical implementation and validation decisions are recorded in
-[the decision trail](../.audit/decisions.tsv). No deployment, publication, real
-credential, paid Helius call, or transaction submission occurred.
+| Check                                        | Evidence                                                                                                                                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit and security regressions                | 66 ordinary tests passed locally.                                                                                                                                               |
+| Dashboard component and API checks           | Four tests passed locally.                                                                                                                                                      |
+| Full TypeScript, lint, formatting and builds | Passed locally.                                                                                                                                                                 |
+| CLI packaging and initialization             | Extracted npm tarball initialization passed locally.                                                                                                                            |
+| Official MCP SDK                             | Local stdio protocol and write-authorization checks passed.                                                                                                                     |
+| CI                                           | Operator reported the workflow passing, including runtime, browser, CLI/MCP journey and benchmark smoke checks. The remote run was not independently retrieved in this session. |
+| License and dependency inputs                | Upstream MIT notice and genuine pnpm lockfile are committed. `node scripts/check-release.mjs` passes locally.                                                                   |
+| Live staging authentication and forwarding   | Operator reported HTTP 200 and a healthy getHealth result.                                                                                                                      |
+| Live method permissions                      | The same scoped credential received HTTP 403 for an out-of-scope method.                                                                                                        |
+| Live usage accounting                        | Dashboard screenshot showed one completed getHealth call, one estimated credit and nine remaining credits.                                                                      |
 
-Request-path optimization results are in [the complete trace](request-path.md),
-[cost model](costs.md), and [remaining local commands](local-verification.md).
+CI exercises mocked Helius infrastructure. The live checks above used the operator's
+own deployment and were run from the operator's terminal. These evidence sources
+are separate; no credentials or operator deployment URLs are recorded here.
+
+## Remaining validation, one check at a time
+
+- [ ] Verify the staging key's rate limit and corresponding rejection analytics.
+- [ ] Verify daily and monthly budgets independently on staging.
+- [ ] Verify a shared global budget across two credentials with concurrent requests.
+- [ ] Verify expiration, rotation and revocation on staging.
+- [ ] Verify CLI management against staging and cross-check the dashboard.
+- [ ] Verify MCP management against staging, including human authorization and protected credential delivery.
+- [ ] Run `pnpm verify:clean` and retain its clean-checkout results.
+- [ ] Run the mocked 10, 50, 100, 250 and 500 RPS matrix and retain latency, throughput, error and quota results.
+- [ ] Compare a few authorized direct Helius and gateway requests, observable Helius credits and Cloudflare consumption.
+
+High-throughput tests use mocked upstream calls. Additional live calls and remote
+resource changes require operator authorization. A green CI smoke benchmark does
+not establish sustained production capacity. No production capacity claim is made.
+
+See [the validation report](release-readiness.md), [local verification commands](local-verification.md),
+[staging steps](staging-validation.md), [benchmark method](benchmark-method.md), and
+[cost estimates](costs.md). Earlier environment failures and fixes remain in
+[the historical decision trail](../.audit/decisions.tsv).

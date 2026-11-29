@@ -1,9 +1,9 @@
 # Completing verification locally
 
-The restricted session cannot resolve npm/GitHub hosts or bind localhost sockets.
-`registry.npmjs.org` lookup returns ENOTFOUND; runtime listener preflight returns
-EPERM. The local package mirror lacks required metadata. MCP SDK and Playwright
-are absent. No permission request can be escalated in this session.
+Use these commands for independent verification or a clean checkout. The license
+and lockfile are committed, full local types and SDK checks pass, and the operator
+reported green CI. Some restricted agent sessions still cannot resolve remote
+hosts or bind localhost sockets; use a normal terminal for those checks.
 
 Run these from the repository root in a normal developer terminal. Required access:
 
@@ -15,22 +15,18 @@ Run these from the repository root in a normal developer terminal. Required acce
   ports used by Miniflare, inspector and mocked upstream.
 - A real Git checkout for clean committed checkout verification.
 
-## Install and preserve source notices
+## Install committed dependencies
 
 ```bash
 node --version # >=22.13
-pnpm install
+pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
-mkdir -p licenses
-curl --fail --location https://raw.githubusercontent.com/helius-labs/helius-rpc-proxy/main/LICENSE --output licenses/helius-rpc-proxy.LICENSE
+pnpm test:release
 ```
 
-Verify the exact upstream notice against the repository revision used for the
-adapter; retain its authors/copyright unchanged. Update THIRD_PARTY_NOTICES.md to
-record the verified revision and remove the retrieval-blocked statement. Do not
-substitute RPC Scope's MIT notice. `pnpm install` installs the official MCP SDK from
-packages/mcp/package.json and generates the genuine dependency lockfile. Do not
-hand-author a lockfile or mock SDK types to make checks pass.
+Keep the committed lockfile and upstream license. The official MCP SDK is a
+runtime dependency of packages/mcp. [CI recovery](ci-recovery.md) explains how to
+recover missing files in an incomplete checkout without fabricating them.
 
 ## Mocked validation, no paid credentials
 
@@ -56,14 +52,13 @@ pnpm test:release
 The runtime suite exercises a real local Worker/DO and mocked Helius. Browser tests
 cover desktop/mobile flows against separate local runtimes. The MCP journey checks
 management through the official SDK and local secret delivery. Benchmark reports
-must have status complete and passing quota assertions before quoting percentiles.
+must have status `verified-local-runtime` and passing quota assertions before quoting percentiles.
 Account billing and geographically distributed latency require a separate,
 explicitly authorized staging test; Node SQLite counts are insufficient evidence.
 
 ## Reproducible checkout
 
-Review and commit the implementation, genuine pnpm-lock.yaml and exact license in
-the intended Git repository. Then run:
+Run this against the committed implementation, lockfile and license:
 
 ```bash
 pnpm verify:clean
@@ -75,4 +70,4 @@ not a substitute. Separately rerun browser/performance checks on that clean tree
 Do not run deploy or publish commands as part of this verification.
 
 For a real Helius test, follow the authorization and low-budget read-only staging
-steps in [the release report](release-readiness.md#real-helius-integration-steps).
+steps in [the staging guide](staging-validation.md#live-test-evidence-to-capture-after-authorization).

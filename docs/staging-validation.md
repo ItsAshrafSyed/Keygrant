@@ -1,7 +1,9 @@
 # Isolated staging validation
 
-Prepared locally, not provisioned or deployed. Stage 1 must pass before requesting
-operator authorization for remote operations. No real Helius key has been supplied.
+Use this guide to prepare a new isolated staging instance. An operator deployment
+has already passed initial live checks; existing instances can continue with
+[the current validation checklist](verification.md). Run the provisioning commands
+below only when creating new resources with explicit operator authorization.
 
 ## Target and authorization
 

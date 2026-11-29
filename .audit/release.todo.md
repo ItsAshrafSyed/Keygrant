@@ -1,16 +1,22 @@
-# V1 release validation
+# V1 validation progress
 
-- [x] Reinspect existing implementation, prior verification, and current environment.
-- [ ] Install official SDK, generate lockfile, include exact upstream license.
-- [x] Independently review security and fix reproduced issues with regression tests.
-- [x] Verify current official pricing and local SQLite/unit coverage of periods, expiry, lifecycle, and atomic quotas. Actual runtime remains blocked.
-- [ ] Execute actual Cloudflare runtime mock-upstream journey, CLI and MCP operations.
-- [ ] Execute browser lifecycle/state/responsive checks.
-- [ ] Benchmark mocked-upstream gateway latency, throughput, contention, and quotas under load.
-- [x] Estimate representative infrastructure costs and document measured local SQLite operation counts.
-- [ ] Verify full types, CI, packaging, clean installation/build, and customization guides.
-- [ ] Commit genuine dependency lockfile once generated.
-- [x] Record final independent verdict and evidence-backed release status: NOT RELEASE-READY.
-- [x] No deployment, publication, or real credential use.
+Current status and evidence are in docs/verification.md. CI completion below is
+operator-reported; its remote artifacts were not independently retrieved here.
 
-Environment evidence: npm DNS lookup fails; localhost listener fails EPERM. Work that does not require these capabilities continues. Missing checks do not count as passed.
+- [x] Implement Phases 1–3 and inspect the enforcement paths.
+- [x] Install official SDK, commit the genuine lockfile and include the upstream MIT notice.
+- [x] Independently review security and fix reproduced issues with regressions.
+- [x] Pass local unit/dashboard checks, full types, lint, formatting, builds and CLI packaging.
+- [x] Pass local official-SDK stdio protocol and write-authorization checks.
+- [x] Receive operator confirmation of passing CI, including runtime, browser and CLI/MCP journey.
+- [x] Receive operator confirmation of deployment, an authorized live read and an out-of-scope rejection.
+- [x] Confirm initial live usage accounting from the operator's dashboard screenshot.
+- [x] Document measured SQLite operations and modeled Cloudflare costs.
+- [ ] Complete remaining live rate, budget, shared-quota and lifecycle checks.
+- [ ] Complete CLI and MCP management checks against staging.
+- [ ] Retain clean-checkout reproducibility results.
+- [ ] Retain the full mocked 10–500 RPS matrix and quota correctness results.
+- [ ] Compare observable provider credits and Cloudflare consumption with estimates.
+
+No runtime changes, cloud provisioning, npm publication or new live requests are
+part of this documentation cleanup. Validation will proceed one item at a time.

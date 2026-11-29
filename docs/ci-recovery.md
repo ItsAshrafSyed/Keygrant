@@ -5,10 +5,9 @@ packages, so a dependency declared only in gateway/core is not available to root
 tests. Root devDependencies now explicitly declare the same Zod version, 3.25.76.
 Do not fix this by enabling hoisting or suppressing TypeScript errors.
 
-The release check is intentionally failing because the genuine dependency lockfile
-and exact upstream license are not committed. The sandbox cannot download them.
-A manual workflow can obtain both on GitHub's network-enabled runner without
-credentials for Helius, Cloudflare or npm publishing.
+The genuine dependency lockfile and upstream license are now committed. If an
+incomplete checkout lacks them, a manual workflow can recover both on GitHub's
+network-enabled runner without Helius, Cloudflare or npm-publishing credentials.
 
 1. Push the root dependency fix and `.github/workflows/prepare-release-inputs.yml`
    to the repository's default branch.
@@ -19,8 +18,7 @@ credentials for Helius, Cloudflare or npm publishing.
    it into the repository root. It contains pnpm-lock.yaml, the exact license bytes,
    and a provenance JSON file with upstream revision and SHA-256.
 4. Verify the license against the recorded upstream revision. Update
-   THIRD_PARTY_NOTICES.md with that revision and remove its obsolete retrieval-blocked
-   statement. Do not substitute RPC Scope's license or alter upstream copyright.
+   THIRD_PARTY_NOTICES.md with any newly verified revision when refreshing attribution. Do not substitute RPC Scope's license or alter upstream copyright.
 5. Run the checks below and commit the files. Rerun CI. Other unexecuted runtime or
    protocol checks may expose additional failures; this does not claim a green build.
 
@@ -32,9 +30,7 @@ pnpm build
 pnpm verify:clean # after committing the actual files and code
 ```
 
-Once the genuine lockfile is committed, change the main CI installation from
-`pnpm install --no-frozen-lockfile` to `pnpm install --frozen-lockfile`. Keep the release
-gate enabled. A preparation workflow pass only confirms the required files exist;
+Main CI uses `pnpm install --frozen-lockfile`. Keep the release-input check enabled. A preparation workflow pass only confirms the required files exist;
 it is not runtime, browser, benchmark or release-readiness validation.
 
 ## Runtime compatibility-date failure

@@ -10,7 +10,8 @@
 - [x] Measure before/after SQL work and recalculate billed-row cost assumptions.
 - [x] Independently review final implementation.
 - [x] Retry install/runtime/browser/MCP/benchmark and document exact unblock commands.
-- [x] No production deployment, publication, or real credentials.
+- [x] Perform the optimization without deployment, publication or real credentials.
 
-Runtime/browser/MCP/performance execution remains blocked, not passed. Exact
-unblock commands and permissions are in docs/local-verification.md.
+This checklist records the optimization work. Later local MCP checks and
+operator-reported CI results are in docs/verification.md. The full mocked RPS
+matrix and additional live validation remain on that current checklist.
