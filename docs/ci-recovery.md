@@ -36,3 +36,26 @@ Once the genuine lockfile is committed, change the main CI installation from
 `pnpm install --no-frozen-lockfile` to `pnpm install --frozen-lockfile`. Keep the release
 gate enabled. A preparation workflow pass only confirms the required files exist;
 it is not runtime, browser, benchmark or release-readiness validation.
+
+## Runtime compatibility-date failure
+
+The pinned Miniflare uses workerd 1.20260526.1. The previous November 29
+compatibility date exceeded that runtime's supported range and prevented all runtime
+tests from starting. Both Worker configurations now use 2026-05-26, and the test
+harness reads the date from wrangler.json. A regression test rejects configuration
+dates newer than the pinned runtime release and checks that staging matches.
+Upgrade the runtime and review compatibility changes before advancing that date.
+
+## Generate missing inputs in your own terminal
+
+If local internet access works, the manual workflow is optional:
+
+```bash
+pnpm install --lockfile-only --no-frozen-lockfile
+mkdir -p licenses
+curl --fail --location https://raw.githubusercontent.com/helius-labs/helius-rpc-proxy/main/LICENSE --output licenses/helius-rpc-proxy.LICENSE
+node scripts/check-release.mjs
+```
+
+Review the upstream notice and update attribution as described above, then commit
+the generated lockfile and retrieved license. CI cannot see uncommitted local files.

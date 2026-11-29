@@ -2,6 +2,7 @@ import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import { Miniflare } from 'miniflare';
+import workerConfig from '../wrangler.json';
 
 export const TEST_ADMIN = 'rpc-scope-local-test-admin-' + 'a'.repeat(40);
 export const TEST_UPSTREAM = 'helius-local-mock-only';
@@ -98,7 +99,7 @@ export async function createRuntime(
     name: 'rpc-scope-runtime',
     modules: true,
     script: bundled.outputFiles[0].text,
-    compatibilityDate: '2026-11-29',
+    compatibilityDate: workerConfig.compatibility_date,
     ...(options.port === undefined ? {} : { port: options.port }),
     ...(options.host === undefined ? {} : { host: options.host }),
     durableObjects: {

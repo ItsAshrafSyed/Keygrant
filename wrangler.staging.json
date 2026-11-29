@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rpc-scope-staging",
   "main": "apps/gateway/src/index.ts",
-  "compatibility_date": "2026-11-29",
+  "compatibility_date": "2026-05-26",
   "assets": {
     "directory": "apps/dashboard/dist",
     "binding": "ASSETS",

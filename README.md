@@ -22,6 +22,40 @@ The button uses this public repository after it is published. Cloudflare creates
 
 One Worker serves the gateway, dashboard, and management API. A SQLite Durable Object serializes policy changes and quota admission. D1 stores retryable projections for credentials, policies, audits, and aggregate usage. Read the [architecture](ARCHITECTURE.md), [request-path operation trace](docs/request-path.md), [estimated infrastructure costs](docs/costs.md), and [confirmed upstream capabilities](docs/research.md).
 
+## Try the dashboard locally without accounts
+
+Use a normal terminal with npm/GitHub access and permission to run localhost
+servers. No Cloudflare login or Helius key is required for this mocked test runtime.
+
+```bash
+pnpm install
+pnpm --filter @rpc-scope/dashboard build
+node tests/browser/server.mjs --port 8791
+```
+
+Open `http://127.0.0.1:8791/dashboard/`. The test administrator token is
+`browser-test-admin-browser-test-admin-browser-test-admin-browser-test-admin-`.
+This is a public dummy credential used only by the loopback test harness. Never
+use it on a deployed instance. Create scoped keys, edit policies and inspect usage;
+RPC calls use mocked responses, not real Solana data. State is temporary and resets
+when this test server restarts. Stop it with Ctrl+C before running browser tests.
+
+For automated end-to-end checks:
+
+```bash
+pnpm build
+pnpm test:runtime
+pnpm test:mcp
+pnpm test:journey
+pnpm exec playwright install chromium
+pnpm test:browser
+```
+
+If CI fails on missing inputs, follow [CI recovery](docs/ci-recovery.md). Real
+staging deployment has a separate [secure staging guide](docs/staging-validation.md)
+and requires explicit resource/test authorization. A local mock pass does not
+establish live Helius or production readiness.
+
 ## Deploy from source
 
 Use Node 22.13 or newer, pnpm, a Cloudflare account, and your existing Helius key.

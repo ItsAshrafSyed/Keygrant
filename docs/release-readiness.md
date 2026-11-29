@@ -17,7 +17,7 @@ are still blocking. Nothing was deployed, published, or tested with real credent
 - D1 automatic initialization now executes the checked-in migration, including its
   kind constraint, index, and views. The migration ran twice against real SQLite
   without error. The production Worker and CLI template bundle SQL as text.
-- 64 ordinary gateway/core/client/security tests pass. Four dashboard component/API
+- 65 ordinary gateway/core/client/security tests pass. Four dashboard component/API
   tests pass. Gateway/core/test and dashboard scoped type checks pass. Lint and
   formatting pass. Dashboard, CLI, and MCP bundle builds pass; MCP leaves the
   official SDK external. This does not prove protocol compatibility.
@@ -81,8 +81,9 @@ Local analytics remain durable; no in-memory quota checkpoint shortcut was taken
 Old Worker rollback across the new quota storage boundary is unsupported.
 
 [Exact commands and required environment permissions](local-verification.md) are
-provided for every blocked check. SDK/Chromium installation, genuine lockfile, exact
-upstream notice and clean committed checkout remain release blockers.
+provided for every blocked check. SDK/Chromium installation, exact upstream notice and a successful clean committed
+checkout remain release blockers. A genuine lockfile has now been added and pnpm
+confirmed it matches the manifests; offline installation still lacks p-limit.
 
 ## Real Helius integration steps
 
@@ -116,3 +117,13 @@ Uncertain upstream outcomes retain reservations. No new V1 features were added.
 
 CLI/MCP file permission checks target POSIX owner-only filesystem permissions.
 Windows ACL-based secret storage has not been implemented or validated.
+
+## Compatibility and lockfile correction
+
+Worker/staging dates now match the pinned workerd release, 2026-05-26. The runtime
+harness reads the root config, and a failing-before/passing-after regression checks
+the date bound. All 65 ordinary tests passed before the later offline installation
+attempt. The genuine lockfile matches the manifests; CI now uses frozen installs.
+The offline attempt failed on missing p-limit and did not verify installation.
+Earlier missing-lockfile observations above are historical; the exact upstream
+license remains missing. Runtime execution still fails localhost EPERM here.
