@@ -107,7 +107,7 @@ export function PolicyForm({
           />
         </label>
         <label>
-          Expires at (your local time)
+          Expires at (optional, your local time)
           <input
             name="expiresAt"
             type="datetime-local"
