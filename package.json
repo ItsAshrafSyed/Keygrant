@@ -6,7 +6,7 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run && node scripts/paced-load.mjs --self-test",
     "typecheck": "tsc --noEmit",
     "build": "pnpm --filter @rpc-scope/dashboard build && pnpm --filter rpc-scope build && pnpm --filter @rpc-scope/mcp build",
     "format": "prettier --write .",
@@ -41,7 +41,8 @@
     "eslint": "9.39.1",
     "typescript-eslint": "8.48.0",
     "esbuild": "0.28.1",
-    "@playwright/test": "1.65.0"
+    "@playwright/test": "1.65.0",
+    "zod": "3.25.76"
   },
   "repository": {
     "type": "git",

@@ -1,0 +1,51 @@
+name: Prepare release inputs
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Generate genuine dependency lockfile
+        run: pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
+      - name: Retrieve official upstream source
+        uses: actions/checkout@v4
+        with:
+          repository: helius-labs/helius-rpc-proxy
+          ref: main
+          path: .upstream-proxy
+          persist-credentials: false
+      - name: Preserve exact license and source provenance
+        run: |
+          node --input-type=module <<'JS'
+          import { readFile, mkdir, writeFile } from 'node:fs/promises';
+          import { execFileSync } from 'node:child_process';
+          import { createHash } from 'node:crypto';
+          const license = await readFile('.upstream-proxy/LICENSE');
+          const revision = execFileSync('git', ['-C', '.upstream-proxy', 'rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
+          await mkdir('licenses', {recursive:true});
+          await writeFile('licenses/helius-rpc-proxy.LICENSE', license);
+          await writeFile('licenses/helius-rpc-proxy.SOURCE.json', JSON.stringify({repository:'https://github.com/helius-labs/helius-rpc-proxy', revision, path:'LICENSE', sha256:createHash('sha256').update(license).digest('hex')}, null, 2)+'\n');
+          JS
+      - name: Verify required release inputs exist
+        run: node scripts/check-release.mjs
+      - name: Upload files for review and commit
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpc-scope-release-inputs
+          path: |
+            pnpm-lock.yaml
+            licenses/helius-rpc-proxy.LICENSE
+            licenses/helius-rpc-proxy.SOURCE.json
+          if-no-files-found: error
+          retention-days: 7

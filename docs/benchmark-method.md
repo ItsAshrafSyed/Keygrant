@@ -78,3 +78,25 @@ It exited nonzero and reported:
 No overhead percentile, throughput, contention, or production performance number
 is available from that run. The explicit listener probe prevents the runtime
 suite from hanging or presenting unexecuted checks as passes.
+
+## Requested fixed-rate matrix
+
+The harness also accepts `--rps 10`, `50`, `100`, `250` or `500`. Dispatch times
+are scheduled independently of response completion. Each sample reports offered
+RPS, achieved throughput and scheduling lag, so a slow load generator is visible.
+Service percentiles start at dispatch; scheduling delay is reported separately.
+The existing default concurrency mode remains available. A scheduler self-check
+proves request dispatch does not wait for previous responses.
+
+```bash
+mkdir -p artifacts
+for rate in 10 50 100 250 500; do
+  node scripts/benchmark-local.mjs --count 1000 --rps "$rate" > "artifacts/benchmark-${rate}rps.json" || break
+done
+```
+
+Each side runs five times, alternating gateway/baseline, using 1,000 requests.
+Thus sample durations vary from about 100 seconds at 10 RPS to two seconds at
+500 RPS, plus drain time. Short high-rate samples do not establish sustained
+production capacity. Do not infer actual storage billing from SQL statement counts.
+This local matrix still cannot start under the current localhost EPERM restriction.

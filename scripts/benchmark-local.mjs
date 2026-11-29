@@ -8,15 +8,25 @@ import { performance } from 'node:perf_hooks';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { build } from 'esbuild';
+import { pacedLoad } from './paced-load.mjs';
 
 const { values } = parseArgs({
-  options: { count: { type: 'string', default: '500' } },
+  options: {
+    count: { type: 'string', default: '500' },
+    rps: { type: 'string' },
+  },
 });
 const count = Number(values.count);
 assert(
   Number.isInteger(count) && count >= 100 && count <= 1000,
   'count must be 100–1000 so the benchmark never exceeds configured 1000 RPS',
 );
+const targetRps = values.rps === undefined ? undefined : Number(values.rps);
+assert(
+  targetRps === undefined || [10, 50, 100, 250, 500].includes(targetRps),
+  'rps must be 10, 50, 100, 250 or 500',
+);
+const levels = targetRps === undefined ? [1, 10, 50] : [count];
 const directory = await mkdtemp(join(tmpdir(), 'rpc-scope-local-benchmark-'));
 const require = createRequire(import.meta.url);
 const modulePath = join(directory, 'runtime.mjs');
@@ -33,7 +43,8 @@ const report = {
   parameters: {
     requestsPerRun: count,
     runsPerConcurrency: 5,
-    concurrency: [1, 10, 50],
+    concurrency: levels,
+    offeredRps: targetRps ?? null,
     mockDelayMs: 0,
     warmupRequests: 20,
   },
@@ -113,38 +124,43 @@ try {
     const before =
       side === 'gateway' ? runtime.stats.forwarded : runtime.stats.direct;
     const started = performance.now();
-    await Promise.all(
-      Array.from({ length: concurrency }, async () => {
-        while (next < requests) {
-          const id = next++;
-          const at = performance.now();
-          try {
-            const response =
-              side === 'gateway'
-                ? await runtime.rpc(issued.secret, call(id))
-                : await runtime.api('/__test/direct', 'POST', call(id));
-            const body = await response.json();
-            if (
-              response.status === 200 &&
-              body.jsonrpc === '2.0' &&
-              body.id === id &&
-              body.result === 'ok'
-            ) {
-              success++;
-              times.push(performance.now() - at);
-            } else if (
-              response.status === 429 &&
-              body.id === id &&
-              body.error?.code === -32005
-            )
-              blocked++;
-            else errors++;
-          } catch {
-            errors++;
-          }
-        }
-      }),
-    );
+    const request = async (id) => {
+      const at = performance.now();
+      try {
+        const response =
+          side === 'gateway'
+            ? await runtime.rpc(issued.secret, call(id))
+            : await runtime.api('/__test/direct', 'POST', call(id));
+        const body = await response.json();
+        if (
+          response.status === 200 &&
+          body.jsonrpc === '2.0' &&
+          body.id === id &&
+          body.result === 'ok'
+        ) {
+          success++;
+          times.push(performance.now() - at);
+        } else if (
+          response.status === 429 &&
+          body.id === id &&
+          body.error?.code === -32005
+        )
+          blocked++;
+        else errors++;
+      } catch {
+        errors++;
+      }
+    };
+    const pacing =
+      targetRps === undefined
+        ? null
+        : await pacedLoad(requests, targetRps, request);
+    if (targetRps === undefined)
+      await Promise.all(
+        Array.from({ length: concurrency }, async () => {
+          while (next < requests) await request(next++);
+        }),
+      );
     const elapsedMs = performance.now() - started;
     const upstreamCalls =
       (side === 'gateway' ? runtime.stats.forwarded : runtime.stats.direct) -
@@ -161,6 +177,7 @@ try {
     return {
       side,
       concurrency,
+      pacing,
       requested: requests,
       success,
       blocked,
@@ -173,7 +190,7 @@ try {
       p99Ms: quantile(times, 0.99),
     };
   }
-  for (const concurrency of [1, 10, 50]) {
+  for (const concurrency of levels) {
     for (let run = 0; run < 5; run++) {
       const sides = run % 2 ? ['gateway', 'baseline'] : ['baseline', 'gateway'];
       for (const side of sides) {
@@ -194,6 +211,7 @@ try {
     };
     report.summary.push({
       concurrency,
+      offeredRps: targetRps ?? null,
       throughputRps: metric('throughputRps'),
       p50Ms: metric('p50Ms'),
       p95Ms: metric('p95Ms'),
