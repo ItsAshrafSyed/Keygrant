@@ -101,3 +101,12 @@ Thus sample durations vary from about 100 seconds at 10 RPS to two seconds at
 500 RPS, plus drain time. Short high-rate samples do not establish sustained
 production capacity. Do not infer actual storage billing from SQL statement counts.
 This local matrix still cannot start under the current localhost EPERM restriction.
+
+## Failure diagnostics
+
+A failed run includes `failureStage` and `failureFrames` identifying the benchmark
+operation and its source locations. Credential-creation and quota-response reads
+also record `failureResponse` with status, bodyUsed and stream lock state before
+parsing. No headers, request bodies, credentials or RPC URLs are included in these
+diagnostics. A failure during quota checks leaves the report failed; partial
+latency results are not a verified benchmark.

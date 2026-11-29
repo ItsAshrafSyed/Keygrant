@@ -58,6 +58,8 @@ const report = {
   ],
 };
 let runtime;
+let phase = 'runtime startup';
+let responseState;
 const pause = () => new Promise((resolve) => setTimeout(resolve, 1100));
 const quantile = (values, q) =>
   values[
@@ -87,6 +89,7 @@ try {
     pathToFileURL(modulePath).href
   );
   runtime = await createRuntime();
+  phase = 'configure benchmark limits';
   const settings = {
     ...TEST_SETTINGS,
     dailyCredits: 1_000_000,
@@ -97,6 +100,8 @@ try {
     200,
   );
   async function key(name, credits = 1_000_000) {
+    phase = 'create benchmark credential: ' + name;
+    responseState = undefined;
     const response = await runtime.api('/api/keys', 'POST', {
       name,
       methods: ['getHealth'],
@@ -105,11 +110,18 @@ try {
       monthlyCredits: credits,
     });
     assert.equal(response.status, 201);
+    responseState = {
+      status: response.status,
+      bodyUsed: response.bodyUsed,
+      bodyLocked: response.body?.locked ?? false,
+    };
     const output = await response.json();
     assert.match(output.secret, /^scope_[0-9a-f]{64}$/);
     return output;
   }
   const issued = await key('benchmark');
+  phase = 'warmup';
+  responseState = undefined;
   for (let id = 0; id < 20; id++) {
     const response = await runtime.rpc(issued.secret, call(id));
     assert.equal(response.status, 200);
@@ -194,6 +206,8 @@ try {
     for (let run = 0; run < 5; run++) {
       const sides = run % 2 ? ['gateway', 'baseline'] : ['baseline', 'gateway'];
       for (const side of sides) {
+        phase = `latency sample: ${side}, concurrency ${concurrency}, run ${run}`;
+        responseState = undefined;
         await pause();
         report.runs.push({ run, ...(await sample(side, concurrency, count)) });
       }
@@ -244,6 +258,8 @@ try {
     }
   }
   async function quotaBurst(secrets, expected, label) {
+    phase = 'quota burst dispatch: ' + label;
+    responseState = undefined;
     await pause();
     const before = runtime.stats.forwarded;
     const responses = await Promise.all(
@@ -254,7 +270,13 @@ try {
     let success = 0,
       blocked = 0;
     for (let id = 0; id < responses.length; id++) {
+      phase = `quota burst response: ${label}, index ${id}`;
       const response = responses[id];
+      responseState = {
+        status: response.status,
+        bodyUsed: response.bodyUsed,
+        bodyLocked: response.body?.locked ?? false,
+      };
       const body = await response.json();
       assert.equal(body.id, id);
       if (response.status === 200) {
@@ -281,7 +303,10 @@ try {
   await quotaBurst([limited.secret], 7, 'per-key budget');
   const a = await key('global-a');
   const b = await key('global-b');
+  phase = 'read usage before global quota check';
+  responseState = undefined;
   const current = await (await runtime.api('/api/usage')).json();
+  phase = 'configure global quota check';
   assert.equal(
     (
       await runtime.api('/api/settings', 'PUT', {
@@ -297,11 +322,26 @@ try {
     17,
     'global shared budget across keys',
   );
+  phase = 'read usage after global quota check';
+  responseState = undefined;
   const after = await (await runtime.api('/api/usage')).json();
   assert.equal(after.dailyUsed, current.dailyUsed + 17);
   assert.equal(after.monthlyUsed, current.monthlyUsed + 17);
   report.status = 'verified-local-runtime';
 } catch (error) {
+  report.failureStage = phase;
+  report.failureResponse = responseState;
+  report.failureFrames =
+    error instanceof Error
+      ? error.stack
+          ?.split('\n')
+          .filter(
+            (line) =>
+              /^\s+at /.test(line) &&
+              /(?:benchmark-local\.mjs|runtime\.mjs):\d+/.test(line),
+          )
+          .map((line) => line.trim())
+      : [];
   report.reason = error instanceof Error ? error.message : 'Benchmark failed';
   report.status = report.reason.startsWith(
     'Local Cloudflare runtime cannot start: localhost listener',
