@@ -346,3 +346,23 @@ it('retains credentials and budgets after the runtime process restarts', async (
   expect((await runtime.rpc(secret, call())).status).toBe(200);
   expect((await usage(key.id)).dailyUsed).toBe(2);
 });
+
+it('rejects upstream redirects without following them, leaking credentials, or retrying', async () => {
+  const r = running();
+  const { key, secret } = await createKey();
+  const before = r.stats.forwarded;
+  r.stats.fault = 'redirect';
+  try {
+    const response = await r.rpc(secret, call());
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({
+      jsonrpc: '2.0',
+      id: 1,
+      error: { code: -32000, message: 'upstream_http_error' },
+    });
+    expect(r.stats.forwarded - before).toBe(1);
+    expect((await usage(key.id)).dailyUsed).toBe(1);
+  } finally {
+    r.stats.fault = 'healthy';
+  }
+});

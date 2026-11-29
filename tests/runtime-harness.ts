@@ -50,6 +50,7 @@ export async function createRuntime(
     urls: [] as string[],
     fault: 'healthy' as
       | 'healthy'
+      | 'redirect'
       | 'http-error'
       | 'malformed'
       | 'leak'
@@ -144,6 +145,13 @@ export async function createRuntime(
         throw new Error('Upstream credential was not injected');
       stats.urls.push(url.origin + url.pathname);
       if (stats.delayMs) await new Promise((r) => setTimeout(r, stats.delayMs));
+      if (stats.fault === 'redirect')
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: 'https://untrusted.example/?api-key=' + upstreamKey,
+          },
+        });
       if (stats.fault === 'http-error')
         return Response.json({ error: 'mock unavailable' }, { status: 503 });
       if (stats.fault === 'malformed') return new Response('not JSON');

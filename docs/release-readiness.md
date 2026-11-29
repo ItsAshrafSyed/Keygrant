@@ -127,3 +127,19 @@ attempt. The genuine lockfile matches the manifests; CI now uses frozen installs
 The offline attempt failed on missing p-limit and did not verify installation.
 Earlier missing-lockfile observations above are historical; the exact upstream
 license remains missing. Runtime execution still fails localhost EPERM here.
+
+## Forwarding correction and latest executable checks
+
+The runtime CI log exposed a production bug: Workers rejects `redirect: error`
+before any upstream call. The adapter now uses `manual` and rejects non-success
+statuses, preserving fixed hosts, no redirect following and no retries. A unit
+regression failed before the fix and passed after, covering five redirect statuses.
+A new runtime regression checks rejection, a single upstream attempt and retained
+credits. Independent review confirmed the installed workerd binary's rejection
+and the security properties of the correction.
+
+Current local results are **66 ordinary tests passed**, full root TypeScript, lint
+and formatting passed, and **official SDK stdio/write-authorization tests passed**.
+Previous missing-SDK/type errors above are historical. The 12-case runtime suite
+still stops at localhost EPERM here; no runtime pass is claimed. Browser, actual
+performance, clean installation and exact upstream license remain release blockers.

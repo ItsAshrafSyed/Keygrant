@@ -19,7 +19,7 @@ export async function forward(
   const response = await fetch(target, {
     method: 'POST',
     body: payload,
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(15000),
     headers: {
       'Content-Type': 'application/json',

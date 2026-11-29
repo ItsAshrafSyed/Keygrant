@@ -59,3 +59,17 @@ node scripts/check-release.mjs
 
 Review the upstream notice and update attribution as described above, then commit
 the generated lockfile and retrieved license. CI cannot see uncommitted local files.
+
+## Runtime starts, but RPC calls return 502 with zero upstream calls
+
+Workers does not support fetch redirect mode `error`. The previous adapter used
+that Node-supported mode, which workerd rejects before sending a request. The
+adapter now uses `manual`; its existing non-success status check rejects redirects
+without following Location, revealing credentials, or retrying transactions.
+See [Cloudflare Request semantics](https://developers.cloudflare.com/workers/runtime-apis/request/).
+
+A regression covers 301/302/303/307/308 and a runtime case verifies a single
+attempt, generic rejection and retained charge. The Node tests and full type check
+pass; the runtime suite must still rerun on a host with localhost permission.
+Keep the runtime CI check: it caught a production incompatibility that Node mocks
+and TypeScript did not catch. It uses a mocked provider and needs no paid RPC key.

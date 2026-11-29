@@ -40,7 +40,7 @@ it('does not follow redirects or forward inbound headers', async () => {
   await forward('{}', 'devnet', 'secret');
   expect(fn.mock.calls[0][1]).toMatchObject({
     method: 'POST',
-    redirect: 'error',
+    redirect: 'manual',
     headers: {
       'Content-Type': 'application/json',
       'X-Helius-Cloudflare-Proxy': 'true',
@@ -64,6 +64,29 @@ it('blocks fully and repeatedly percent-encoded credentials in provider URLs', a
     );
     await expect(forward('{}', 'mainnet', secret)).rejects.toThrow(
       'unsafe_upstream_response',
+    );
+  }
+});
+it('rejects upstream redirects without following Location or resubmitting', async () => {
+  for (const status of [301, 302, 303, 307, 308]) {
+    const fn = vi.fn(
+      async () =>
+        new Response(null, {
+          status,
+          headers: {
+            Location: 'https://untrusted.example/?api-key=upstream-secret',
+          },
+        }),
+    );
+    vi.stubGlobal('fetch', fn);
+    await expect(
+      forward('{"method":"sendTransaction"}', 'mainnet', 'upstream-secret'),
+    ).rejects.toMatchObject({ reason: 'upstream_http_error', status: 502 });
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(fn.mock.calls[0]).toHaveLength(2);
+    expect(fn).toHaveBeenCalledWith(
+      expect.any(URL),
+      expect.objectContaining({ redirect: 'manual' }),
     );
   }
 });
