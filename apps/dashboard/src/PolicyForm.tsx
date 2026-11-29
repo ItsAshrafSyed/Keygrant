@@ -69,6 +69,7 @@ export function PolicyForm({
         <label>
           Role template
           <select
+            aria-label="Role template"
             value={role}
             onChange={(event) => {
               const value = event.target.value;

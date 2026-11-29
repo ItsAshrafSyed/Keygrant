@@ -139,9 +139,10 @@ test('fresh dashboard lifecycle, policy enforcement, usage, and responsive state
   await page
     .getByLabel('Name', { exact: true })
     .fill('browser-' + testInfo.project.name);
-  await page
-    .getByLabel('Role template', { exact: true })
-    .selectOption('custom');
+  const roleTemplate = page.getByLabel('Role template', { exact: true });
+  await expect(roleTemplate).toBeVisible();
+  await roleTemplate.selectOption('custom');
+  await expect(roleTemplate).toHaveValue('custom');
   await page.getByRole('checkbox', { name: /^getBalance\b/ }).check();
   await page.getByLabel('Requests per second', { exact: true }).fill('1');
   await page

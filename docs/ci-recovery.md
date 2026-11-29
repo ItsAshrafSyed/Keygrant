@@ -73,3 +73,13 @@ attempt, generic rejection and retained charge. The Node tests and full type che
 pass; the runtime suite must still rerun on a host with localhost permission.
 Keep the runtime CI check: it caught a production incompatibility that Node mocks
 and TypeScript did not catch. It uses a mocked provider and needs no paid RPC key.
+
+## Browser timeout finding the role template
+
+Playwright exact label matching included the option text inside the select's
+wrapping label. The form was present, but its implicit label did not equal
+`Role template`. The select now has that explicit aria-label, and browser tests
+assert visibility and the selected custom value. CI uploads browser failure
+screenshots and error context as `browser-failure-evidence`. Type checking, lint,
+four dashboard tests and the dashboard build pass locally; desktop/mobile browser
+execution must still be confirmed on the unrestricted CI runner.
