@@ -1,4 +1,4 @@
-# Working on RPC Scope
+# Working on Keygrant
 
 Read ARCHITECTURE.md, docs/research.md, docs/security.md, and the current checklist
 in .audit/build.todo.md before changing enforcement.
@@ -15,4 +15,4 @@ in .audit/build.todo.md before changing enforcement.
 - Update the pricing version and linked sources together when modifying prices.
 - Preserve LICENSE and third-party notices in packaged deployment templates.
 
-The installable agent workflow is skills/rpc-scope/SKILL.md.
+The installable agent workflow is skills/keygrant/SKILL.md.

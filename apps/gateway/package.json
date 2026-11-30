@@ -1,10 +1,10 @@
 {
-  "name": "@rpc-scope/gateway",
+  "name": "@keygrant/gateway",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@rpc-scope/core": "workspace:*",
+    "@keygrant/core": "workspace:*",
     "hono": "4.12.25",
     "zod": "3.25.76"
   }

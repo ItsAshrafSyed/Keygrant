@@ -1,9 +1,9 @@
 ---
-name: rpc-scope
-description: Deploy and manage an operator-owned RPC Scope Helius gateway with its local CLI or MCP server.
+name: keygrant
+description: Deploy and manage an operator-owned Keygrant Helius gateway with its local CLI or MCP server.
 ---
 
-# RPC Scope operator workflow
+# Keygrant operator workflow
 
 Read the repository's AGENTS.md, ARCHITECTURE.md, docs/security.md, docs/credits.md,
 and docs/deployment.md before changing an instance. Find the repository at
@@ -12,7 +12,7 @@ https://github.com/ItsAshrafSyed/rpc-scope.
 1. Inspect local configuration and the selected Cloudflare account. Confirm the
    intended project directory and deployment origin. Never infer authorization to
    deploy, change secrets, grant methods, raise budgets, rotate, or revoke keys.
-2. Use read-only MCP tools or `rpc-scope status`, `doctor`, `usage`, and `keys list`
+2. Use read-only MCP tools or `keygrant status`, `doctor`, `usage`, and `keys list`
    first. Use `--json` for automation. Do not query private credential files merely
    to show their contents in a conversation.
 3. Initialize through the CLI hidden prompt or MCP initialization tool. The local
@@ -42,4 +42,4 @@ fail-closed behavior, and third-party notices. Never replace the management API
 with direct D1 writes.
 
 Install this directory under your agent's skill directory, such as
-`~/.codex/skills/rpc-scope` or `.claude/skills/rpc-scope`, retaining this SKILL.md.
+`~/.codex/skills/keygrant` or `.claude/skills/keygrant`, retaining this SKILL.md.

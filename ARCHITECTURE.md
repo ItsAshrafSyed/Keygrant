@@ -1,4 +1,4 @@
-# RPC Scope architecture
+# Keygrant architecture
 
 ## State ownership
 

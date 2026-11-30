@@ -16,17 +16,17 @@ import {
   validateProject,
 } from './client';
 
-const usage = `rpc-scope init [--url https://rpc.example.com] [--project path] [--admin-file path]
-rpc-scope deploy --yes
-rpc-scope configure upstream --secret-file path --yes
-rpc-scope keys create --name frontend --role read-only --credits 250000 --rps 10 --expires 30d
-rpc-scope keys list
-rpc-scope keys update NAME --policy-file policy.json
-rpc-scope keys rotate NAME --yes
-rpc-scope keys revoke NAME --yes
-rpc-scope usage [--key NAME]
-rpc-scope status | doctor | audit
-rpc-scope settings get | update --settings-file settings.json
+const usage = `keygrant init [--url https://rpc.example.com] [--project path] [--admin-file path]
+keygrant deploy --yes
+keygrant configure upstream --secret-file path --yes
+keygrant keys create --name frontend --role read-only --credits 250000 --rps 10 --expires 30d
+keygrant keys list
+keygrant keys update NAME --policy-file policy.json
+keygrant keys rotate NAME --yes
+keygrant keys revoke NAME --yes
+keygrant usage [--key NAME]
+keygrant status | doctor | audit
+keygrant settings get | update --settings-file settings.json
 All commands accept --json and --directory path. Generated credentials are saved to owner-only files.`;
 async function promptSecret(): Promise<string> {
   if (!stdin.isTTY)

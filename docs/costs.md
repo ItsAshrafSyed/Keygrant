@@ -61,7 +61,7 @@ The [official Helius proxy](https://github.com/helius-labs/helius-rpc-proxy)
 forwards HTTP using a configured secret and fixed upstream, with no durable quota
 ledger, D1 or per-key budgets. Its zero-SQL path has much lower infrastructure cost.
 These examples use Workers Paid for comparability; a smoothly distributed 1M/month
-lightweight proxy workload may fit Workers Free. RPC Scope's free SQL-write allowance
+lightweight proxy workload may fit Workers Free. Keygrant's free SQL-write allowance
 can be exhausted near 12,500 healthy calls/day at eight inferred rows/call, before
 markers/alarms and other traffic. Paid Helius access does not imply free gateway hosting.
 

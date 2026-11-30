@@ -52,7 +52,7 @@ async function usage(key?: string) {
     .parse(await response.json());
 }
 beforeAll(async () => {
-  persistPath = await mkdtemp(join(tmpdir(), 'rpc-scope-runtime-'));
+  persistPath = await mkdtemp(join(tmpdir(), 'keygrant-runtime-'));
   runtime = await createRuntime({ persistPath });
   expect(
     (await runtime.api('/api/settings', 'PUT', TEST_SETTINGS)).status,

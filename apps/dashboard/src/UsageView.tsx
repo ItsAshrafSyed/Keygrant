@@ -86,7 +86,7 @@ export function UsageView({
         </article>
       </div>
       <p className="notice">
-        Credit consumption is RPC Scope's estimate, not an authoritative Helius
+        Credit consumption is Keygrant's estimate, not an authoritative Helius
         bill. Requests made directly to Helius are outside these limits.
         Historical tables show up to 2,000 daily aggregate rows.
       </p>

@@ -1,11 +1,11 @@
 {
-  "name": "@rpc-scope/mcp",
+  "name": "@keygrant/mcp",
   "version": "0.1.0",
-  "description": "Local MCP management for your self-hosted RPC Scope gateway",
+  "description": "Local MCP management for your self-hosted Keygrant gateway",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "rpc-scope-mcp": "dist/index.js"
+    "keygrant-mcp": "dist/index.js"
   },
   "files": [
     "dist",

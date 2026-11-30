@@ -1,4 +1,4 @@
-# Manage RPC Scope with the CLI and MCP
+# Manage Keygrant with the CLI and MCP
 
 ## Initialize local configuration
 
@@ -12,7 +12,7 @@ node packages/cli/dist/index.js init --url https://rpc.example.com --project ./m
 
 Enter an administrator token in the hidden prompt, or press Enter to generate one. For automation, supply `--admin-file /path/to/token` instead. The file must be owned by your user and have mode `0600` or stricter. Never pass tokens as command-line values.
 
-The CLI stores configuration in `.rpc-scope/config.json` and the administrator token in `.rpc-scope/admin-token`. The directory has mode `0700`. Files have mode `0600`. Add `.rpc-scope/` to your backup and secret-management policy. Do not commit the directory.
+The CLI stores configuration in `.keygrant/config.json` and the administrator token in `.keygrant/admin-token`. The directory has mode `0700`. Files have mode `0600`. Add `.keygrant/` to your backup and secret-management policy. Do not commit the directory.
 
 The configured URL must be an HTTPS origin. Local development also permits HTTP on localhost, `127.0.0.1`, and `::1`. Embedded credentials, URL paths, query strings, and fragments are rejected.
 
@@ -21,12 +21,12 @@ The configured URL must be an HTTPS origin. Local development also permits HTTP 
 Authenticate Wrangler to your own Cloudflare account locally. Then run:
 
 ```sh
-rpc-scope deploy --yes
-rpc-scope configure upstream --secret-file /absolute/path/to/helius-key --yes
-rpc-scope doctor
+keygrant deploy --yes
+keygrant configure upstream --secret-file /absolute/path/to/helius-key --yes
+keygrant doctor
 ```
 
-Use `node packages/cli/dist/index.js` instead of `rpc-scope` when running a repository build. The deployment command uses the pinned local Wrangler dependency. It does not download an unpinned executable. The operator must authorize deployment. The key file must be owner-only. The CLI sends its contents to Wrangler through stdin, provisions `HELIUS_API_KEY` as a Worker Secret, and records an upstream configuration action through the management API. Direct changes in Cloudflare cannot be observed by this audit action.
+Use `node packages/cli/dist/index.js` instead of `keygrant` when running a repository build. The deployment command uses the pinned local Wrangler dependency. It does not download an unpinned executable. The operator must authorize deployment. The key file must be owner-only. The CLI sends its contents to Wrangler through stdin, provisions `HELIUS_API_KEY` as a Worker Secret, and records an upstream configuration action through the management API. Direct changes in Cloudflare cannot be observed by this audit action.
 
 `deploy` provisions `ADMIN_TOKEN` from the local protected file after deploying the Worker. A newly deployed Worker denies management access until the token is configured. D1 initialization occurs in the gateway. Review the project configuration and Cloudflare costs before deployment.
 
@@ -35,23 +35,23 @@ Use the Cloudflare dashboard or a protected local editor to retrieve the adminis
 ## Manage credentials
 
 ```sh
-rpc-scope keys create --name frontend-dev --role read-only --credits 250000 --rps 10 --expires 30d
-rpc-scope keys list --json
-rpc-scope keys update frontend-dev --policy-file ./policy.json
-rpc-scope keys rotate frontend-dev --yes
-rpc-scope keys revoke frontend-dev --yes
-rpc-scope usage --key frontend-dev --json
-rpc-scope status
-rpc-scope audit
-rpc-scope settings get
-rpc-scope settings update --settings-file ./settings.json
+keygrant keys create --name frontend-dev --role read-only --credits 250000 --rps 10 --expires 30d
+keygrant keys list --json
+keygrant keys update frontend-dev --policy-file ./policy.json
+keygrant keys rotate frontend-dev --yes
+keygrant keys revoke frontend-dev --yes
+keygrant usage --key frontend-dev --json
+keygrant status
+keygrant audit
+keygrant settings get
+keygrant settings update --settings-file ./settings.json
 ```
 
 `--credits` sets the monthly allocation. `--daily-credits` sets a daily allocation. At least one allocation is required. `--methods getBalance,getAccountInfo` overrides a role's permitted methods. Supported role names are `read-only`, `read-submit`, `das-nft`, `indexer`, `ai-agent`, and `custom`. A custom role needs explicit methods. The API validates all policies.
 
 Updates replace the complete policy. List the current metadata before editing. Use a credential ID when names are ambiguous. The CLI refuses to guess between duplicate names.
 
-Creation and rotation return the path to a new owner-only JSON file in `.rpc-scope/credentials/`. The file contains the raw credential and standard mainnet and devnet RPC URLs. Terminal output and `--json` output contain only the credential ID, name, and file path. Share the RPC URL through your own secret-delivery process. If file delivery fails after creation, rotate the credential to recover. Raw credentials cannot be retrieved from the gateway.
+Creation and rotation return the path to a new owner-only JSON file in `.keygrant/credentials/`. The file contains the raw credential and standard mainnet and devnet RPC URLs. Terminal output and `--json` output contain only the credential ID, name, and file path. Share the RPC URL through your own secret-delivery process. If file delivery fails after creation, rotate the credential to recover. Raw credentials cannot be retrieved from the gateway.
 
 Example policy file:
 
@@ -76,9 +76,9 @@ Build `packages/mcp` after `packages/cli`. The official TypeScript MCP SDK is a 
 For Codex, add this server to your MCP configuration:
 
 ```toml
-[mcp_servers.rpc-scope]
+[mcp_servers.keygrant]
 command = "node"
-args = ["/absolute/path/to/rpc-scope/packages/mcp/dist/index.js", "--directory", "/absolute/path/to/local/project"]
+args = ["/absolute/path/to/keygrant/packages/mcp/dist/index.js", "--directory", "/absolute/path/to/local/project"]
 ```
 
 For Claude, use the corresponding MCP server entry:
@@ -86,10 +86,10 @@ For Claude, use the corresponding MCP server entry:
 ```json
 {
   "mcpServers": {
-    "rpc-scope": {
+    "keygrant": {
       "command": "node",
       "args": [
-        "/absolute/path/to/rpc-scope/packages/mcp/dist/index.js",
+        "/absolute/path/to/keygrant/packages/mcp/dist/index.js",
         "--directory",
         "/absolute/path/to/local/project"
       ]

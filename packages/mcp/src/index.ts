@@ -21,7 +21,7 @@ async function main() {
   });
   const directory = resolve(values.directory ?? process.cwd());
   const actions = createActions(directory, values['allow-write']);
-  const server = new McpServer({ name: 'rpc-scope', version: '0.1.0' });
+  const server = new McpServer({ name: 'keygrant', version: '0.1.0' });
   const approveWrite = async (input: unknown): Promise<unknown> => {
     const operation = requireWriteAuthorization(
       values['allow-write'] ?? false,
@@ -54,7 +54,7 @@ async function main() {
         : {}),
     };
     const reply = await server.server.elicitInput({
-      message: 'Authorize this RPC Scope operation: ' + JSON.stringify(details),
+      message: 'Authorize this Keygrant operation: ' + JSON.stringify(details),
       requestedSchema: {
         type: 'object',
         properties: {
@@ -87,7 +87,7 @@ async function main() {
     [
       'get_documentation',
       'documentation',
-      'Read RPC Scope setup, security, and credit accounting documentation.',
+      'Read Keygrant setup, security, and credit accounting documentation.',
     ],
     [
       'validate_configuration',
@@ -148,7 +148,7 @@ async function main() {
     'deploy',
     {
       description:
-        'Deploy the selected local RPC Scope project to the user Cloudflare account.' +
+        'Deploy the selected local Keygrant project to the user Cloudflare account.' +
         privileged,
       inputSchema: { confirmation },
       annotations: { readOnlyHint: false, destructiveHint: true },
@@ -218,7 +218,7 @@ async function main() {
 }
 main().catch(() => {
   process.stderr.write(
-    'RPC Scope MCP failed to start. Check installation and local configuration.\n',
+    'Keygrant MCP failed to start. Check installation and local configuration.\n',
   );
   process.exitCode = 1;
 });

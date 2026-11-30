@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { ElicitRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-const directory = await mkdtemp(join(tmpdir(), 'rpc-scope-mcp-protocol-'));
+const directory = await mkdtemp(join(tmpdir(), 'keygrant-mcp-protocol-'));
 async function connect(allowWrite = false, authorize = false) {
   const transport = new StdioClientTransport({
     command: process.execPath,
@@ -19,7 +19,7 @@ async function connect(allowWrite = false, authorize = false) {
     stderr: 'pipe',
   });
   const client = new Client(
-    { name: 'rpc-scope-integration-test', version: '0.1.0' },
+    { name: 'keygrant-integration-test', version: '0.1.0' },
     { capabilities: authorize ? { elicitation: {} } : {} },
   );
   if (authorize)
@@ -33,6 +33,7 @@ async function connect(allowWrite = false, authorize = false) {
 try {
   const client = await connect();
   try {
+    assert.equal(client.getServerVersion()?.name, 'keygrant');
     const { tools } = await client.listTools();
     for (const name of [
       'get_documentation',
@@ -86,7 +87,7 @@ try {
       ).isError,
       true,
     );
-    await assert.rejects(stat(join(directory, '.rpc-scope')));
+    await assert.rejects(stat(join(directory, '.keygrant')));
   } finally {
     await unsupported.close();
   }
@@ -98,7 +99,7 @@ try {
     });
     assert.notEqual(result.isError, true);
     const token = (
-      await readFile(join(directory, '.rpc-scope/admin-token'), 'utf8')
+      await readFile(join(directory, '.keygrant/admin-token'), 'utf8')
     ).trim();
     assert.ok(!JSON.stringify(result).includes(token));
   } finally {

@@ -14,11 +14,11 @@ network-enabled runner without Helius, Cloudflare or npm-publishing credentials.
 2. Open GitHub Actions, select **Prepare release inputs**, and choose **Run workflow**
    on that branch. It has read-only repository permissions and does not push commits,
    deploy resources, publish packages, or run install scripts.
-3. Download the **rpc-scope-release-inputs** artifact from the completed run. Extract
+3. Download the **keygrant-release-inputs** artifact from the completed run. Extract
    it into the repository root. It contains pnpm-lock.yaml, the exact license bytes,
    and a provenance JSON file with upstream revision and SHA-256.
 4. Verify the license against the recorded upstream revision. Update
-   THIRD_PARTY_NOTICES.md with any newly verified revision when refreshing attribution. Do not substitute RPC Scope's license or alter upstream copyright.
+   THIRD_PARTY_NOTICES.md with any newly verified revision when refreshing attribution. Do not substitute Keygrant's license or alter upstream copyright.
 5. Run the checks below and commit the files. Rerun CI. Other unexecuted runtime or
    protocol checks may expose additional failures; this does not claim a green build.
 

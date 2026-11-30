@@ -1,4 +1,4 @@
-# RPC Scope V1
+# Keygrant V1
 
 - [x] Read poteto-mode Principles.
 - [x] Phase A Frame: inspect workspace and official Helius proxy, credits, limits, authentication.

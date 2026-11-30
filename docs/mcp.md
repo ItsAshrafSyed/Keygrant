@@ -2,32 +2,32 @@
 
 Build the repository with `pnpm install` and `pnpm build`. Initialize the local
 CLI configuration first, or use the MCP initialization tool after enabling writes.
-The official TypeScript SDK is a runtime dependency of `@rpc-scope/mcp`.
+The official TypeScript SDK is a runtime dependency of `@keygrant/mcp`.
 
 ## Codex
 
 Add the server to your MCP configuration with an absolute local entry point:
 
 ```toml
-[mcp_servers.rpc_scope]
+[mcp_servers.keygrant]
 command = "node"
-args = ["/absolute/path/rpc-scope/packages/mcp/dist/index.js", "--directory", "/absolute/path/your-project"]
+args = ["/absolute/path/keygrant/packages/mcp/dist/index.js", "--directory", "/absolute/path/your-project"]
 ```
 
 Keep tokens out of the MCP config and environment. The server reads the protected
-`.rpc-scope/` state in the selected directory. For a published package, install it
-locally and use its `rpc-scope-mcp` executable instead of the source entry point.
+`.keygrant/` state in the selected directory. For a published package, install it
+locally and use its `keygrant-mcp` executable instead of the source entry point.
 
 ## Claude
 
 Register a local stdio server:
 
 ```bash
-claude mcp add --transport stdio rpc-scope -- node /absolute/path/rpc-scope/packages/mcp/dist/index.js --directory /absolute/path/your-project
+claude mcp add --transport stdio keygrant -- node /absolute/path/keygrant/packages/mcp/dist/index.js --directory /absolute/path/your-project
 ```
 
 The equivalent desktop configuration uses `command: "node"` and the same args
-under `mcpServers.rpc-scope`. Use paths on the machine running the agent.
+under `mcpServers.keygrant`. Use paths on the machine running the agent.
 
 ## Privileged operations
 

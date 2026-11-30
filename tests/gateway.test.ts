@@ -320,3 +320,10 @@ it.each(['getTransactionsForAddress', 'getTransfersByAddress'])(
     expect(s.usage().dailyUsed).toBe(0);
   },
 );
+
+it('identifies Keygrant on the public health endpoint without forwarding', async () => {
+  const response = await req('/health');
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ ok: true, service: 'keygrant' });
+  expect(forwarded).toBe(0);
+});

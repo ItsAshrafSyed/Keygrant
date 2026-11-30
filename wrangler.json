@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "rpc-scope",
+  "name": "keygrant",
   "main": "apps/gateway/src/index.ts",
   "compatibility_date": "2026-05-26",
   "assets": {
@@ -25,7 +25,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "rpc-scope",
+      "database_name": "keygrant",
       "migrations_dir": "apps/gateway/migrations"
     }
   ],

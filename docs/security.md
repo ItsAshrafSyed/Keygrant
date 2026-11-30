@@ -39,7 +39,7 @@ addresses, transactions, raw credentials, or provider exceptions. Invocation log
 and traces default off because the inbound and upstream URLs contain query keys.
 Review Cloudflare request logging, Logpush, WAF logs, browser tooling, and external
 monitoring before enabling them. Prefer Authorization headers for RPC clients
-that support them. No telemetry is sent to an RPC Scope service.
+that support them. No telemetry is sent to an Keygrant service.
 
 A key grants only RPC access, never access to its own or another key's management
 or usage API. Administrators can access all management data. There is one admin

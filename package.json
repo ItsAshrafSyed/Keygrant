@@ -1,5 +1,5 @@
 {
-  "name": "rpc-scope-workspace",
+  "name": "keygrant-workspace",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,15 +8,15 @@
   "scripts": {
     "test": "vitest run && node scripts/paced-load.mjs --self-test",
     "typecheck": "tsc --noEmit",
-    "build": "pnpm --filter @rpc-scope/dashboard build && pnpm --filter rpc-scope build && pnpm --filter @rpc-scope/mcp build",
+    "build": "pnpm --filter @keygrant/dashboard build && pnpm --filter keygrant build && pnpm --filter @keygrant/mcp build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "dev": "pnpm --filter @rpc-scope/dashboard build && wrangler dev",
+    "dev": "pnpm --filter @keygrant/dashboard build && wrangler dev",
     "deploy": "pnpm build && wrangler deploy",
     "benchmark": "node scripts/benchmark.mjs",
     "test:runtime": "vitest run --config vitest.runtime.config.ts",
-    "test:dashboard": "pnpm --filter @rpc-scope/dashboard test",
+    "test:dashboard": "pnpm --filter @keygrant/dashboard test",
     "test:mcp": "node packages/mcp/test-protocol.mjs",
     "test:cli": "node packages/cli/test-packaged.mjs",
     "test:release": "node scripts/check-release.mjs",

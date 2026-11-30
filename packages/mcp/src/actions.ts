@@ -11,7 +11,7 @@ import {
 } from '../../cli/src/client';
 
 export const CONFIRMATION = 'I authorize this operation';
-export const rpcScopeDocumentation = `RPC Scope is a self-hosted Helius gateway. All management calls target the deployment in your protected local .rpc-scope/config.json. Upstream Helius credentials are Worker Secrets. Credentials are issued to owner-only local files, never returned through MCP. Run rpc-scope init to initialize, deploy with explicit authorization, configure your Helius key from a protected local file, and set global settings before sharing scoped RPC URLs. Supported HTTP paths are / for mainnet and /devnet. WebSockets, arbitrary REST, streaming, caches, failover, and other providers are unsupported. Estimated credits are not authoritative Helius billing. Retried transactions can be resubmitted by clients; this gateway never retries.`;
+export const keygrantDocumentation = `Keygrant is a self-hosted Helius gateway. All management calls target the deployment in your protected local .keygrant/config.json. Upstream Helius credentials are Worker Secrets. Credentials are issued to owner-only local files, never returned through MCP. Run keygrant init to initialize, deploy with explicit authorization, configure your Helius key from a protected local file, and set global settings before sharing scoped RPC URLs. Supported HTTP paths are / for mainnet and /devnet. WebSockets, arbitrary REST, streaming, caches, failover, and other providers are unsupported. Estimated credits are not authoritative Helius billing. Retried transactions can be resubmitted by clients; this gateway never retries.`;
 export const writeInput = z.discriminatedUnion('operation', [
   z
     .object({
@@ -100,7 +100,7 @@ export function createActions(directory: string, allowWrite = false) {
       key?: string,
     ): Promise<unknown> {
       if (operation === 'documentation')
-        return { documentation: rpcScopeDocumentation };
+        return { documentation: keygrantDocumentation };
       if (operation === 'validate') {
         const config = await loadConfig(directory);
         await validateProject(config.project);

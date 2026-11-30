@@ -1,5 +1,6 @@
 import {
   mkdtemp,
+  mkdir,
   readFile,
   stat,
   chmod,
@@ -30,7 +31,7 @@ import {
 } from '../packages/core/src/index';
 const directories: string[] = [];
 async function temporary() {
-  const dir = await mkdtemp(join(tmpdir(), 'rpc-scope-clients-'));
+  const dir = await mkdtemp(join(tmpdir(), 'keygrant-clients-'));
   directories.push(dir);
   return dir;
 }
@@ -216,7 +217,27 @@ it('protects local secrets from accidental git commits outside this repository',
     url: 'https://scope.example.com',
     project: process.cwd(),
   });
-  expect(await readFile(join(dir, '.rpc-scope', '.gitignore'), 'utf8')).toBe(
+  expect(await readFile(join(dir, '.keygrant', '.gitignore'), 'utf8')).toBe(
     '*\n',
   );
+});
+
+it('initializes Keygrant state separately from legacy local credentials', async () => {
+  const dir = await temporary();
+  const legacy = join(dir, '.rpc-scope');
+  await mkdir(legacy, { mode: 0o700 });
+  await writeFile(join(legacy, 'admin-token'), 'legacy-test-token', {
+    mode: 0o600,
+  });
+  await expect(loadConfig(dir)).rejects.toThrow();
+  const result = await initialize({
+    directory: dir,
+    url: 'https://keygrant.example.com',
+    project: process.cwd(),
+  });
+  expect(result.configPath).toBe(join(dir, '.keygrant', 'config.json'));
+  expect(await readFile(join(legacy, 'admin-token'), 'utf8')).toBe(
+    'legacy-test-token',
+  );
+  expect((await loadConfig(dir)).url).toBe('https://keygrant.example.com');
 });

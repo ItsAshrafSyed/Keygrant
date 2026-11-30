@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 import { Miniflare } from 'miniflare';
 import workerConfig from '../wrangler.json';
 
-export const TEST_ADMIN = 'rpc-scope-local-test-admin-' + 'a'.repeat(40);
+export const TEST_ADMIN = 'keygrant-local-test-admin-' + 'a'.repeat(40);
 export const TEST_UPSTREAM = 'helius-local-mock-only';
 export const TEST_SETTINGS = {
   dailyCredits: 100_000,
@@ -77,7 +77,7 @@ export async function createRuntime(
           return Response.json(await env.SCOPE.get(env.SCOPE.idFromName('deployment')).flushForTest());
         }
         if(new URL(request.url).pathname==='/__test/direct') {
-          return fetch('https://mainnet.helius-rpc.com/',{method:'POST',headers:{'Content-Type':'application/json','X-RPC-Scope-Benchmark':'direct'},body:await request.text()});
+          return fetch('https://mainnet.helius-rpc.com/',{method:'POST',headers:{'Content-Type':'application/json','X-Keygrant-Benchmark':'direct'},body:await request.text()});
         }
         return app.fetch(request,env,ctx);
       }
@@ -97,7 +97,7 @@ export async function createRuntime(
     external: ['cloudflare:workers'],
   });
   const mf = new Miniflare({
-    name: 'rpc-scope-runtime',
+    name: 'keygrant-runtime',
     modules: true,
     script: bundled.outputFiles[0].text,
     compatibilityDate: workerConfig.compatibility_date,
@@ -107,7 +107,7 @@ export async function createRuntime(
       SCOPE: {
         className: 'RuntimeTestCoordinator',
         useSQLite: true,
-        unsafeUniqueKey: 'rpc-scope-runtime',
+        unsafeUniqueKey: 'keygrant-runtime',
       },
     },
     d1Databases: ['DB'],
@@ -131,7 +131,7 @@ export async function createRuntime(
       : {}),
     bindings: { ADMIN_TOKEN: admin, HELIUS_API_KEY: upstreamKey },
     outboundService: async (request) => {
-      const direct = request.headers.get('X-RPC-Scope-Benchmark') === 'direct';
+      const direct = request.headers.get('X-Keygrant-Benchmark') === 'direct';
       if (direct) stats.direct++;
       else stats.forwarded++;
       const url = new URL(request.url);

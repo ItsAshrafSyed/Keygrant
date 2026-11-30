@@ -11,7 +11,7 @@ The same file implements WebSocket forwarding, buffers, and keepalive timers.
 Its README documents CORS and infrastructure restrictions. It has no per-client
 credential registry, credit ledger, or authenticated management API.
 
-RPC Scope adapts that HTTP path. The upstream query concatenation and arbitrary
+Keygrant adapts that HTTP path. The upstream query concatenation and arbitrary
 REST paths cannot be reused with scoped credentials. The gateway replaces them
 with fixed network destinations and an allowlist. WebSockets are intentionally
 rejected. MIT attribution is in THIRD_PARTY_NOTICES.md, and the upstream notice
@@ -43,9 +43,9 @@ registered JSON-RPC batches only within these bounds.
 
 [Authentication](https://www.helius.dev/docs/api-reference/authentication) uses
 `api-key` on fixed [mainnet/devnet endpoints](https://www.helius.dev/docs/llms.txt).
-RPC Scope generates unrelated credentials. Helius receives only its upstream key.
+Keygrant generates unrelated credentials. Helius receives only its upstream key.
 Helius's project restrictions are additional provider controls and cannot replace
-RPC Scope's authenticated admission. An IP restriction must accommodate actual
+Keygrant's authenticated admission. An IP restriction must accommodate actual
 Worker egress; deployment does not promise a dedicated static address.
 
 ## Technical limits

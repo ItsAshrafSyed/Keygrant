@@ -72,7 +72,7 @@ importers:
 
   apps/gateway:
     dependencies:
-      '@rpc-scope/core':
+      '@keygrant/core':
         specifier: workspace:*
         version: link:../../packages/core
       hono:

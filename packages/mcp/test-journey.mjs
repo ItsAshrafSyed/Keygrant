@@ -25,7 +25,7 @@ const { createRuntime, TEST_ADMIN, TEST_SETTINGS } = await import(
   pathToFileURL(harnessFile).href
 );
 const runtime = await createRuntime({ port: 0, host: '127.0.0.1' });
-const directory = await mkdtemp(join(tmpdir(), 'rpc-scope-journey-'));
+const directory = await mkdtemp(join(tmpdir(), 'keygrant-journey-'));
 let client;
 try {
   const origin = (await runtime.mf.ready).origin;
@@ -110,7 +110,7 @@ try {
     stderr: 'pipe',
   });
   client = new Client(
-    { name: 'rpc-scope-real-journey', version: '0.1.0' },
+    { name: 'keygrant-real-journey', version: '0.1.0' },
     { capabilities: { elicitation: {} } },
   );
   client.setRequestHandler(ElicitRequestSchema, async () => ({

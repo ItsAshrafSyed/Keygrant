@@ -49,7 +49,7 @@ const configSchema = z
   .strict();
 export type Config = z.infer<typeof configSchema>;
 export const configDirectory = (path = process.cwd()) =>
-  resolve(path, '.rpc-scope');
+  resolve(path, '.keygrant');
 async function secureDirectory(path: string): Promise<void> {
   await mkdir(path, { recursive: true, mode: 0o700 });
   const stat = await lstat(path);

@@ -16,7 +16,7 @@ one item at a time using [the current checklist](verification.md).
   manual redirect handling and rejects redirect responses without following them.
 - Browser regressions cover explicit select and textarea labels, credential creation,
   rotation, revocation, usage views and responsive layouts.
-- Local checks passed 66 ordinary tests, four dashboard tests, full TypeScript,
+- Local checks passed 69 ordinary tests, four dashboard tests, full TypeScript,
   lint, formatting, builds, extracted CLI package initialization and official MCP
   SDK stdio/write-authorization integration.
 - The operator reported a green CI workflow. It runs frozen dependency installation,
@@ -27,10 +27,14 @@ one item at a time using [the current checklist](verification.md).
 
 ## Live staging evidence
 
-The operator deployed RPC Scope to their own Cloudflare account. A scoped key
+The operator deployed the project before the Keygrant rename to their own
+Cloudflare account. A scoped key
 returned HTTP 200 and a healthy getHealth result. An out-of-scope read method
 returned HTTP 403 using the same credential. A dashboard screenshot recorded one
 completed call, one estimated credit and nine remaining credits.
+
+The new Keygrant resource names have not been provisioned by this rename. Repeat
+these checks after deploying the new instance.
 
 These are operator-reported results and screenshot evidence. This session could
 not independently reach the deployment because of local network restrictions.

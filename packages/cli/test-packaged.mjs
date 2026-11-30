@@ -13,7 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const execute = promisify(execFile);
-const directory = await mkdtemp(join(tmpdir(), 'rpc-scope-packaged-'));
+const directory = await mkdtemp(join(tmpdir(), 'keygrant-packaged-'));
 try {
   const packed = await execute(
     'npm',
@@ -23,7 +23,9 @@ try {
       env: { ...process.env, npm_config_cache: join(directory, 'npm-cache') },
     },
   );
-  const packageFile = JSON.parse(packed.stdout)[0].filename;
+  const metadata = JSON.parse(packed.stdout)[0];
+  assert.equal(metadata.name, 'keygrant');
+  const packageFile = metadata.filename;
   const extracted = join(directory, 'extracted');
   await mkdir(extracted);
   await execute('tar', ['-xzf', join(directory, packageFile), '-C', extracted]);
@@ -61,13 +63,32 @@ try {
   const config = JSON.parse(
     await readFile(join(project, 'wrangler.json'), 'utf8'),
   );
+  assert.equal(config.name, 'keygrant');
+  assert.equal(config.d1_databases[0].database_name, 'keygrant');
   assert.equal(config.main, 'apps/gateway/worker.js');
   assert.equal(config.assets.directory, 'apps/dashboard/public');
   assert.equal(
-    await readFile(join(project, '.rpc-scope/.gitignore'), 'utf8'),
+    await readFile(join(project, '.keygrant/.gitignore'), 'utf8'),
     '*\n',
   );
   assert.equal(config.observability.enabled, false);
+  assert.equal(
+    await readFile(
+      join(extracted, 'package/licenses/helius-rpc-proxy.LICENSE'),
+      'utf8',
+    ),
+    await readFile(
+      new URL('../../licenses/helius-rpc-proxy.LICENSE', import.meta.url),
+      'utf8',
+    ),
+  );
+  assert.equal(
+    await readFile(join(project, 'licenses/helius-rpc-proxy.LICENSE'), 'utf8'),
+    await readFile(
+      new URL('../../licenses/helius-rpc-proxy.LICENSE', import.meta.url),
+      'utf8',
+    ),
+  );
   process.stdout.write('Packaged CLI initialization passed.\n');
 } finally {
   await rm(directory, { recursive: true, force: true });

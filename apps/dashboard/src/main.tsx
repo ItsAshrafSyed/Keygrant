@@ -201,10 +201,10 @@ function App() {
       <main className="login-shell">
         <div className="brand">
           <span className="mark" aria-hidden="true">
-            R
+            K
           </span>
           <span>
-            RPC Scope<small>Self-hosted Helius access management</small>
+            Keygrant<small>Self-hosted Helius access management</small>
           </span>
         </div>
         <section className="panel stack">
@@ -292,10 +292,10 @@ function App() {
           }}
         >
           <span className="mark" aria-hidden="true">
-            R
+            K
           </span>
           <span>
-            RPC Scope<small>Your account. Your credentials.</small>
+            Keygrant<small>Your account. Your credentials.</small>
           </span>
         </a>
         <div className="actions">
@@ -664,7 +664,7 @@ function App() {
                 </p>
                 <p>
                   Rotate your upstream credential through Worker Secrets.
-                  Existing RPC Scope credentials continue to work.
+                  Existing Keygrant credentials continue to work.
                 </p>
                 <pre>
                   <code>

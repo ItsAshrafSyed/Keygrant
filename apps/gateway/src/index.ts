@@ -133,7 +133,7 @@ async function json(request: Request): Promise<unknown> {
     throw new ScopeError('invalid_json', 400, -32700);
   }
 }
-app.get('/health', (c) => c.json({ ok: true, service: 'rpc-scope' }));
+app.get('/health', (c) => c.json({ ok: true, service: 'keygrant' }));
 app.get('/api/status', async (c) =>
   c.json({
     ok: true,

@@ -42,7 +42,7 @@ jobs:
       - name: Upload files for review and commit
         uses: actions/upload-artifact@v4
         with:
-          name: rpc-scope-release-inputs
+          name: keygrant-release-inputs
           path: |
             pnpm-lock.yaml
             licenses/helius-rpc-proxy.LICENSE

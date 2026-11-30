@@ -8,7 +8,7 @@ const source = resolve(new URL('../', import.meta.url).pathname);
 await access(join(source, 'pnpm-lock.yaml'));
 await access(join(source, 'licenses/helius-rpc-proxy.LICENSE'));
 await execute('git', ['rev-parse', '--verify', 'HEAD'], { cwd: source });
-const temp = await mkdtemp(join(tmpdir(), 'rpc-scope-clean-'));
+const temp = await mkdtemp(join(tmpdir(), 'keygrant-clean-'));
 try {
   const checkout = join(temp, 'checkout');
   await execute('git', ['clone', '--no-local', source, checkout]);

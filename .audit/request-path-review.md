@@ -1,4 +1,4 @@
-# RPC Scope request-path optimization review
+# Keygrant request-path optimization review
 
 Historical source review from 2026-11-29. See [current verification status](../docs/verification.md) for later CI and staging results.
 

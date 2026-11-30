@@ -7,8 +7,8 @@ below only when creating new resources with explicit operator authorization.
 
 ## Target and authorization
 
-The checked-in `wrangler.staging.json` selects Worker **rpc-scope-staging**, D1
-**rpc-scope-staging**, and the Worker's own **ScopeCoordinator** SQLite namespace.
+The checked-in `wrangler.staging.json` selects Worker **keygrant-staging**, D1
+**keygrant-staging**, and the Worker's own **ScopeCoordinator** SQLite namespace.
 There is no `script_name` linking the DO to production, no shared D1 ID, and no
 custom-domain route. Logs, invocation logs and traces remain disabled. Production
 `wrangler.json` remains unchanged. Workers deployment creates the isolated DO
@@ -44,11 +44,11 @@ Wrangler permissions against the account before use.
 The following first remote mutation creates the dedicated staging database:
 
 ```bash
-pnpm exec wrangler d1 create rpc-scope-staging --config wrangler.staging.json --binding DB --update-config
+pnpm exec wrangler d1 create keygrant-staging --config wrangler.staging.json --binding DB --update-config
 ```
 
 Inspect the updated staging configuration. Its DB binding must now have the UUID
-returned for **rpc-scope-staging**, not an existing production database. Preserve
+returned for **keygrant-staging**, not an existing production database. Preserve
 this updated configuration for later staging upgrades. Do not let automatic
 provisioning choose resources silently.
 
@@ -72,7 +72,7 @@ writes exclusive owner-only files in the ignored local state directory:
 python3 - <<'PY'
 import getpass, json, os, pathlib, secrets
 os.umask(0o077)
-directory = pathlib.Path('.rpc-scope/staging')
+directory = pathlib.Path('.keygrant/staging')
 directory.mkdir(parents=True, exist_ok=True, mode=0o700)
 key = getpass.getpass('Dedicated Helius testing API key (hidden): ').strip()
 if not key:
@@ -90,7 +90,7 @@ Repeated execution intentionally refuses to overwrite an existing administrator
 credential. Both secrets are attached in the same deployment:
 
 ```bash
-pnpm exec wrangler deploy --config wrangler.staging.json --secrets-file .rpc-scope/staging/secrets.json
+pnpm exec wrangler deploy --config wrangler.staging.json --secrets-file .keygrant/staging/secrets.json
 ```
 
 This is the deployment authorization boundary. Run only after the operator approves.
@@ -105,13 +105,13 @@ only a public origin, never a secret. Initialize management state under the priv
 staging directory, then set a **200-credit daily/monthly gateway budget**:
 
 ```bash
-node packages/cli/dist/index.js init --directory .rpc-scope/staging/client --project . --url "$STAGING_URL" --admin-file .rpc-scope/staging/admin-token --json
-cat > .rpc-scope/staging/settings.json <<'JSON'
+node packages/cli/dist/index.js init --directory .keygrant/staging/client --project . --url "$STAGING_URL" --admin-file .keygrant/staging/admin-token --json
+cat > .keygrant/staging/settings.json <<'JSON'
 {"dailyCredits":200,"monthlyCredits":200,"rps":5,"rpcRps":5,"dasRps":1,"sendRps":1,"programRps":1,"billingDay":1}
 JSON
-node packages/cli/dist/index.js settings update --directory .rpc-scope/staging/client --settings-file .rpc-scope/staging/settings.json --json
-node packages/cli/dist/index.js status --directory .rpc-scope/staging/client --json
-node packages/cli/dist/index.js keys create --directory .rpc-scope/staging/client --name staging-read --methods getHealth,getBalance --daily-credits 20 --credits 20 --rps 2 --expires 1d --json
+node packages/cli/dist/index.js settings update --directory .keygrant/staging/client --settings-file .keygrant/staging/settings.json --json
+node packages/cli/dist/index.js status --directory .keygrant/staging/client --json
+node packages/cli/dist/index.js keys create --directory .keygrant/staging/client --name staging-read --methods getHealth,getBalance --daily-credits 20 --credits 20 --rps 2 --expires 1d --json
 ```
 
 Creation delivers the scoped credential to a protected local file. Its contents
@@ -123,7 +123,7 @@ Use the dashboard at the staging origin's `/dashboard/` and enter the admin toke
 locally from its protected file. Use the same private client directory for MCP:
 
 ```bash
-node packages/mcp/dist/index.js --directory .rpc-scope/staging/client
+node packages/mcp/dist/index.js --directory .keygrant/staging/client
 ```
 
 Start read-only; enable `--allow-write` only for individually approved management

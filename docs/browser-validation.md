@@ -9,7 +9,7 @@ or rejected to test loading and error states.
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm --filter @rpc-scope/dashboard build
+pnpm --filter @keygrant/dashboard build
 pnpm exec playwright install chromium
 pnpm test:browser
 ```

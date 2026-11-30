@@ -27,7 +27,7 @@ assert(
   'rps must be 10, 50, 100, 250 or 500',
 );
 const levels = targetRps === undefined ? [1, 10, 50] : [count];
-const directory = await mkdtemp(join(tmpdir(), 'rpc-scope-local-benchmark-'));
+const directory = await mkdtemp(join(tmpdir(), 'keygrant-local-benchmark-'));
 const require = createRequire(import.meta.url);
 const modulePath = join(directory, 'runtime.mjs');
 const report = {

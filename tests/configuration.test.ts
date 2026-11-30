@@ -30,3 +30,16 @@ it('keeps Worker compatibility dates within the pinned local runtime release', a
   ).toBe(true);
   expect(staging.compatibility_date).toBe(worker.compatibility_date);
 });
+
+it('uses fresh Keygrant resource names without changing the quota class or migration', () => {
+  expect(worker.name).toBe('keygrant');
+  expect(worker.d1_databases[0].database_name).toBe('keygrant');
+  expect(staging.name).toBe('keygrant-staging');
+  expect(staging.d1_databases[0].database_name).toBe('keygrant-staging');
+  expect(worker.durable_objects.bindings).toEqual([
+    { name: 'SCOPE', class_name: 'ScopeCoordinator' },
+  ]);
+  expect(worker.migrations).toEqual([
+    { tag: 'v1', new_sqlite_classes: ['ScopeCoordinator'] },
+  ]);
+});

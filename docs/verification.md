@@ -1,13 +1,15 @@
 # Verification status
 
-Updated 2026-11-30. RPC Scope V1 is deployed to an operator's Cloudflare account
-for staging validation. npm packages have not been published.
+Updated 2026-11-30. Initial live checks used the operator's pre-rename deployment.
+Fresh Keygrant resource configurations are prepared but have not been deployed
+by this rename. Re-run live checks against the new resources after deployment.
+npm packages have not been published.
 
 ## Confirmed evidence
 
 | Check                                        | Evidence                                                                                                                                                                        |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit and security regressions                | 66 ordinary tests passed locally.                                                                                                                                               |
+| Unit and security regressions                | 69 ordinary tests passed locally.                                                                                                                                               |
 | Dashboard component and API checks           | Four tests passed locally.                                                                                                                                                      |
 | Full TypeScript, lint, formatting and builds | Passed locally.                                                                                                                                                                 |
 | CLI packaging and initialization             | Extracted npm tarball initialization passed locally.                                                                                                                            |

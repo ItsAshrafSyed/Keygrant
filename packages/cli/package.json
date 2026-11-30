@@ -1,11 +1,11 @@
 {
-  "name": "rpc-scope",
+  "name": "keygrant",
   "version": "0.1.0",
-  "description": "Manage your self-hosted RPC Scope Helius gateway",
+  "description": "Manage your self-hosted Keygrant Helius gateway",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "rpc-scope": "dist/index.js"
+    "keygrant": "dist/index.js"
   },
   "files": [
     "dist",
